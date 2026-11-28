@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Jamaah - Web PengajianLDII</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+  <!-- Navbar -->
+  <nav class="bg-emerald-700 text-white px-4 py-3 shadow sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="font-bold text-lg" id="navOrgName">PENGAJIAN LDII PAC MOJOPURO</h1>
+        <p class="text-xs text-emerald-100">Halo, <span id="userGreeting" class="font-semibold">Jamaah</span></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="adminLink" href="admin.html" class="hidden bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold px-3 py-1.5 rounded-lg">
+          Ruang Admin
+        </a>
+        <button onclick="logout()" class="bg-emerald-800 hover:bg-emerald-900 text-xs font-semibold px-3 py-1.5 rounded-lg">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto p-4 space-y-6">
+    <!-- 1. Absensi Pengajian Rutinan -->
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+      <h2 class="text-lg font-bold text-emerald-800 mb-3">Absensi Pengajian Rutinan</h2>
+      <form id="absenForm" class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Jadwal Pengajian</label>
+          <select id="jadwalSelect" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Status Kehadiran</label>
+          <select id="statusSelect" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="Hadir">Hadir</option>
+            <option value="Izin">Izin</option>
+            <option value="Sakit">Sakit</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan (Opsional)</label>
+          <input id="ketInput" type="text" placeholder="Contoh: Tepat waktu / ada keperluan"
+            class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="md:col-span-4 flex justify-end">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-2 rounded-lg">
+            Kirim Absensi
+          </button>
+        </div>
+      </form>
+
+      <div id="absenMsg" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+
+      <h3 class="text-sm font-bold text-slate-700 mb-2">Riwayat Absensi Saya</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b bg-slate-50 text-slate-600">
+              <th class="py-2 px-3">Pengajian</th>
+              <th class="py-2 px-3">Tanggal</th>
+              <th class="py-2 px-3">Status</th>
+              <th class="py-2 px-3">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="riwayatAbsenBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. Pengumuman & Pengingat Acara -->
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+      <h2 class="text-lg font-bold text-emerald-800 mb-3">Pengumuman & Pengingat Acara</h2>
+      <div id="pengumumanList" class="space-y-3"></div>
+    </section>
+
+    <!-- 3 & 4. Susunan Pengurus + Profil Organisasi -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-emerald-800 mb-3">Susunan Pengurus</h2>
+        <ul id="pengurusList" class="divide-y text-sm"></ul>
+      </section>
+
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-emerald-800 mb-3">Profil Organisasi</h2>
+        <div id="profilOrgBox" class="space-y-2 text-sm text-slate-700"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    let currentUser = null;
+
+    async function logout() {
+      await supabaseClient.auth.signOut();
+      window.location.href = "index.html";
+    }
+
+    function showAbsenMsg(msg, isErr = false) {
+      const el = document.getElementById("absenMsg");
+      el.textContent = msg;
+      el.className = `mb-4 p-3 rounded-lg text-sm ${isErr ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"}`;
+      el.classList.remove("hidden");
+    }
+
+    async function loadData() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session?.user) {
+        window.location.href = "index.html";
+        return;
+      }
+      currentUser = session.user;
+
+      // Profil User
+      const { data: profile } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("id", currentUser.id)
+        .single();
+
+      if (profile) {
+        document.getElementById("userGreeting").textContent = `${profile.nama_lengkap} (@${profile.username})`;
+        if (profile.role === "admin") {
+          document.getElementById("adminLink").classList.remove("hidden");
+        }
+      }
+
+      // Profil Organisasi
+      const { data: org } = await supabaseClient
+        .from("profil_organisasi")
+        .select("*")
+        .eq("id", 1)
+        .single();
+
+      if (org) {
+        document.getElementById("navOrgName").textContent = org.nama_organisasi || "PENGAJIAN LDII PAC MOJOPURO";
+        document.getElementById("profilOrgBox").innerHTML = `
+          <p class="font-bold text-base text-slate-900">${org.nama_organisasi}</p>
+          <p>${org.deskripsi}</p>
+          ${org.visi_misi ? `<p><span class="font-semibold">Visi & Misi:</span> ${org.visi_misi}</p>` : ""}
+          ${org.sekretariat ? `<p><span class="font-semibold">Sekretariat:</span> ${org.sekretariat}</p>` : ""}
+          ${org.kontak ? `<p><span class="font-semibold">Kontak:</span> ${org.kontak}</p>` : ""}
+        `;
+      }
+
+      // Pengumuman & Jadwal
+      const { data: pengumuman } = await supabaseClient
+        .from("pengumuman")
+        .select("*")
+        .order("tanggal_acara", { ascending: false });
+
+      const select = document.getElementById("jadwalSelect");
+      select.innerHTML = "";
+      const listEl = document.getElementById("pengumumanList");
+      listEl.innerHTML = "";
+
+      if (!pengumuman || pengumuman.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-500">Belum ada pengumuman atau jadwal pengajian.</p>`;
+        select.innerHTML = `<option value="">Tidak ada jadwal tersedia</option>`;
+      } else {
+        pengumuman.forEach((item) => {
+          if (item.is_aktif_absen) {
+            const opt = document.createElement("option");
+            opt.value = item.id;
+            opt.textContent = `${item.judul} (${item.tanggal_acara} - ${item.waktu_acara})`;
+            select.appendChild(opt);
+          }
+
+          listEl.innerHTML += `
+            <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100">
+              <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
+                <h3 class="font-bold text-emerald-900">${item.judul}</h3>
+                <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
+                  ${item.tanggal_acara} • ${item.waktu_acara}
+                </span>
+              </div>
+              <p class="text-sm text-slate-700 mb-1">${item.isi}</p>
+              <p class="text-xs text-slate-500">Lokasi: ${item.lokasi}</p>
+            </div>
+          `;
+        });
+        if (!select.innerHTML) {
+          select.innerHTML = `<option value="">Absensi sedang ditutup</option>`;
+        }
+      }
+
+      // Susunan Pengurus
+      const { data: pengurus } = await supabaseClient
+        .from("pengurus")
+        .select("*")
+        .order("urutan", { ascending: true });
+
+      const pengurusEl = document.getElementById("pengurusList");
+      pengurusEl.innerHTML = "";
+      if (!pengurus || pengurus.length === 0) {
+        pengurusEl.innerHTML = `<li class="py-2 text-slate-500">Susunan pengurus belum ditambahkan.</li>`;
+      } else {
+        pengurus.forEach((p) => {
+          pengurusEl.innerHTML += `
+            <li class="py-2.5 flex justify-between items-center">
+              <span class="font-semibold text-slate-800">${p.nama}</span>
+              <span class="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">${p.jabatan}</span>
+            </li>
+          `;
+        });
+      }
+
+      // Riwayat Absensi User
+      const { data: riwayat } = await supabaseClient
+        .from("absensi")
+        .select("*, pengumuman(judul, tanggal_acara)")
+        .eq("user_id", currentUser.id)
+        .order("waktu_absen", { ascending: false });
+
+      const body = document.getElementById("riwayatAbsenBody");
+      body.innerHTML = "";
+      if (!riwayat || riwayat.length === 0) {
+        body.innerHTML = `<tr><td colspan="4" class="py-3 px-3 text-slate-500 text-center">Belum ada riwayat absensi.</td></tr>`;
+      } else {
+        riwayat.forEach((r) => {
+          body.innerHTML += `
+            <tr>
+              <td class="py-2 px-3 font-medium">${r.pengumuman?.judul || "-"}</td>
+              <td class="py-2 px-3">${r.pengumuman?.tanggal_acara || "-"}</td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">${r.status}</span></td>
+              <td class="py-2 px-3 text-slate-600">${r.keterangan || "-"}</td>
+            </tr>
+          `;
+        });
+      }
+    }
+
+    document.getElementById("absenForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pengumuman_id = Number(document.getElementById("jadwalSelect").value);
+      const status = document.getElementById("statusSelect").value;
+      const keterangan = document.getElementById("ketInput").value.trim();
+
+      if (!pengumuman_id) {
+        showAbsenMsg("Pilih jadwal pengajian terlebih dahulu.", true);
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("absensi")
+        .upsert({
+          user_id: currentUser.id,
+          pengumuman_id,
+          status,
+          keterangan
+        }, { onConflict: "user_id,pengumuman_id" });
+
+      if (error) {
+        showAbsenMsg("Gagal menyimpan absensi: " + error.message, true);
+        return;
+      }
+
+      document.getElementById("ketInput").value = "";
+      showAbsenMsg("Absensi berhasil disimpan!");
+      await loadData();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> Dashboard admin </title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+  <nav class="bg-slate-900 text-white px-4 py-3 shadow sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="font-bold text-lg text-amber-400">Panel Admin Pengajian</h1>
+        <p class="text-xs text-slate-300">Kelola jadwal, rekap absensi, pengurus, dan profil organisasi</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
+          Lihat Tampilan Jamaah
+        </a>
+        <button onclick="logout()" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto p-4 space-y-6">
+    <div id="adminAlert" class="hidden p-3 rounded-lg text-sm"></div>
+
+    <!-- 1. Tambah Pengumuman / Jadwal Pengajian -->
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+      <h2 class="text-lg font-bold text-slate-900 mb-3">Buat Pengumuman / Jadwal Pengajian</h2>
+      <form id="pengumumanForm" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <input id="pJudul" type="text" required placeholder="Judul (misal: Pengajian Rutin Malam Jumat)" class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="pTanggal" type="date" required class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="pWaktu" type="text" required placeholder="Waktu (misal: 19.30 WIB - Selesai)" class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="pLokasi" type="text" required placeholder="Lokasi (misal: Masjid Al-Huda)" class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="pIsi" type="text" required placeholder="Isi pengumuman / kitab yang dibahas" class="border rounded-lg px-3 py-2 text-sm md:col-span-2" />
+        <div class="md:col-span-3 flex items-center justify-between">
+          <label class="inline-flex items-center gap-2 text-sm">
+            <input id="pAktifAbsen" type="checkbox" checked class="rounded" />
+            <span>Buka sesi absensi untuk jadwal ini</span>
+          </label>
+          <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2 rounded-lg">
+            Simpan Pengumuman
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. Rekap Absensi Jamaah -->
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+      <h2 class="text-lg font-bold text-slate-900 mb-3">Rekap Absensi Jamaah</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b bg-slate-50 text-slate-600">
+              <th class="py-2 px-3">Nama Jamaah</th>
+              <th class="py-2 px-3">ID</th>
+              <th class="py-2 px-3">Pengajian</th>
+              <th class="py-2 px-3">Status</th>
+              <th class="py-2 px-3">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="rekapAbsenBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 & 4. Susunan Pengurus & Profil Organisasi -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-slate-900 mb-3">Kelola Susunan Pengurus</h2>
+        <form id="pengurusForm" class="flex flex-wrap gap-2 mb-4">
+          <input id="pgNama" type="text" required placeholder="Nama Pengurus" class="border rounded-lg px-3 py-2 text-sm flex-1" />
+          <input id="pgJabatan" type="text" required placeholder="Jabatan (Ketua, Sekretaris...)" class="border rounded-lg px-3 py-2 text-sm flex-1" />
+          <input id="pgUrutan" type="number" value="1" min="1" class="border rounded-lg px-3 py-2 text-sm w-20" />
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+            Tambah
+          </button>
+        </form>
+        <ul id="adminPengurusList" class="divide-y text-sm"></ul>
+      </section>
+
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-slate-900 mb-3">Edit Profil Organisasi</h2>
+        <form id="orgForm" class="space-y-3">
+          <input id="orgNama" type="text" required placeholder="Nama Organisasi" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <textarea id="orgDesc" rows="2" required placeholder="Deskripsi singkat organisasi" class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+          <input id="orgVisi" type="text" placeholder="Visi & Misi" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="orgSekret" type="text" placeholder="Alamat Sekretariat / Masjid" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="orgKontak" type="text" placeholder="Kontak / WA Pengurus" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2 rounded-lg">
+            Update Profil Organisasi
+          </button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    async function logout() {
+      await supabaseClient.auth.signOut();
+      window.location.href = "index.html";
+    }
+
+    function showAdminAlert(msg, isErr = false) {
+      const box = document.getElementById("adminAlert");
+      box.textContent = msg;
+      box.className = `p-3 rounded-lg text-sm ${isErr ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"}`;
+      box.classList.remove("hidden");
+    }
+
+    async function checkAdminAndLoad() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session?.user) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      const { data: profile } = await supabaseClient
+        .from("profiles")
+        .select("role")
+        .eq("id", session.user.id)
+        .single();
+
+      if (!profile || profile.role !== "admin") {
+        window.location.href = "dashboard.html";
+        return;
+      }
+
+      // Load Profil Organisasi
+      const { data: org } = await supabaseClient.from("profil_organisasi").select("*").eq("id", 1).single();
+      if (org) {
+        document.getElementById("orgNama").value = org.nama_organisasi || "";
+        document.getElementById("orgDesc").value = org.deskripsi || "";
+        document.getElementById("orgVisi").value = org.visi_misi || "";
+        document.getElementById("orgSekret").value = org.sekretariat || "";
+        document.getElementById("orgKontak").value = org.kontak || "";
+      }
+
+      // Load Pengurus
+      const { data: pengurus } = await supabaseClient.from("pengurus").select("*").order("urutan");
+      const pList = document.getElementById("adminPengurusList");
+      pList.innerHTML = "";
+      (pengurus || []).forEach((p) => {
+        pList.innerHTML += `
+          <li class="py-2 flex justify-between items-center">
+            <span><strong>${p.nama}</strong> — <span class="text-slate-600">${p.jabatan}</span></span>
+            <button onclick="hapusPengurus(${p.id})" class="text-xs text-red-600 hover:underline">Hapus</button>
+          </li>
+        `;
+      });
+
+      // Load Rekap Absensi
+      const { data: absensi } = await supabaseClient
+        .from("absensi")
+        .select("status, keterangan, profiles(nama_lengkap, username), pengumuman(judul)")
+        .order("waktu_absen", { ascending: false });
+
+      const rBody = document.getElementById("rekapAbsenBody");
+      rBody.innerHTML = "";
+      (absensi || []).forEach((a) => {
+        rBody.innerHTML += `
+          <tr>
+            <td class="py-2 px-3 font-medium">${a.profiles?.nama_lengkap || "-"}</td>
+            <td class="py-2 px-3 text-slate-500">@${a.profiles?.username || "-"}</td>
+            <td class="py-2 px-3">${a.pengumuman?.judul || "-"}</td>
+            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">${a.status}</span></td>
+            <td class="py-2 px-3 text-slate-600">${a.keterangan || "-"}</td>
+          </tr>
+        `;
+      });
+    }
+
+    async function hapusPengurus(id) {
+      await supabaseClient.from("pengurus").delete().eq("id", id);
+      showAdminAlert("Pengurus dihapus.");
+      await checkAdminAndLoad();
+    }
+
+    document.getElementById("pengumumanForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await supabaseClient.from("pengumuman").insert({
+        judul: document.getElementById("pJudul").value.trim(),
+        tanggal_acara: document.getElementById("pTanggal").value,
+        waktu_acara: document.getElementById("pWaktu").value.trim(),
+        lokasi: document.getElementById("pLokasi").value.trim(),
+        isi: document.getElementById("pIsi").value.trim(),
+        is_aktif_absen: document.getElementById("pAktifAbsen").checked
+      });
+      if (error) return showAdminAlert("Gagal simpan pengumuman: " + error.message, true);
+      e.target.reset();
+      showAdminAlert("Pengumuman / jadwal pengajian berhasil dipublikasikan!");
+    });
+
+    document.getElementById("pengurusForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await supabaseClient.from("pengurus").insert({
+        nama: document.getElementById("pgNama").value.trim(),
+        jabatan: document.getElementById("pgJabatan").value.trim(),
+        urutan: Number(document.getElementById("pgUrutan").value) || 1
+      });
+      if (error) return showAdminAlert("Gagal tambah pengurus: " + error.message, true);
+      e.target.reset();
+      showAdminAlert("Susunan pengurus ditambahkan!");
+      await checkAdminAndLoad();
+    });
+
+    document.getElementById("orgForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await supabaseClient.from("profil_organisasi").upsert({
+        id: 1,
+        nama_organisasi: document.getElementById("orgNama").value.trim(),
+        deskripsi: document.getElementById("orgDesc").value.trim(),
+        visi_misi: document.getElementById("orgVisi").value.trim(),
+        sekretariat: document.getElementById("orgSekret").value.trim(),
+        kontak: document.getElementById("orgKontak").value.trim()
+      });
+      if (error) return showAdminAlert("Gagal update profil organisasi: " + error.message, true);
+      showAdminAlert("Profil organisasi berhasil diperbarui!");
+    });
+
+    checkAdminAndLoad();
+  </script>
+</body>
+</html>
