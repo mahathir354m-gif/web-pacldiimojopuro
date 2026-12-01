@@ -144,135 +144,170 @@
   </style>
 </head>
 <body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
-<div class="bg-white w-full border" style="max-width: 32rem; border-radius: 1rem; padding: 1.5rem; border-color: #e2e8f0; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);">
+<div class="bg-white w-full border auth-card">
   <!-- Header -->
   <div class="text-center mb-6">
-    <div style="width: 3.5rem; height: 3.5rem; border-radius: 9999px; background-color: #ecfdf5; color: #047857; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; border: 1px solid #a7f3d0;">
+    <div style="width: 3.5rem; height: 3.5rem; border-radius: 9999px; background-color: #ecfdf5; color: #047857; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; border: 1px solid #a7f3d0; box-shadow: 0 2px 8px rgba(4, 120, 87, 0.12);">
       <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
         <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
       </svg>
     </div>
-    <h1 class="text-2xl font-bold text-emerald-700">KELOMPOK MOJOPURO</h1>
-    <p class="text-sm text-slate-500">Web Pengajian &amp; Data Jamaah</p>
+    <h1 class="text-2xl font-bold text-emerald-700" style="letter-spacing: -0.02em;">KELOMPOK MOJOPURO</h1>
+    <p class="text-sm text-slate-500" style="margin-top: 0.15rem;">Portal Pengajian &amp; Data Jamaah</p>
   </div>
 
   <!-- Tab Switcher -->
-  <div class="grid bg-slate-100" style="grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; padding: 0.25rem; border-radius: 0.75rem; margin-bottom: 1.25rem;">
-    <button id="tabLogin" type="button" onclick="switchTab('login')" class="py-2 rounded-lg text-sm font-semibold bg-white text-emerald-700 shadow">
+  <div class="tab-bar" role="tablist">
+    <button id="tabLogin" type="button" role="tab" onclick="switchTab('login')" class="py-2 rounded-lg text-sm font-semibold bg-white text-emerald-700 shadow">
       Masuk
     </button>
-    <button id="tabRegister" type="button" onclick="switchTab('register')" class="py-2 rounded-lg text-sm font-semibold text-slate-600">
+    <button id="tabRegister" type="button" role="tab" onclick="switchTab('register')" class="py-2 rounded-lg text-sm font-semibold text-slate-600">
       Daftar Akun
     </button>
   </div>
 
-  <!-- TARUH / PERTAHANKAN <div id="..."> kotak pesan alert kamu di sini jika ada -->
-<div id="GANTI_DENGAN_ID_NYA" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
-<div id="alertBox" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+  <!-- Kotak Pesan Error / Sukses -->
+  <div id="alertBox" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
 
   <!-- Form Masuk -->
   <form id="loginForm" class="space-y-4">
     <div>
       <label for="loginId" class="block text-sm font-medium text-slate-700 mb-1">ID Pengguna (Username)</label>
-      <input id="loginId" type="text" required placeholder="contoh: ahmad01" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+      <div class="input-wrap">
+        <span class="input-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <input id="loginId" type="text" required placeholder="contoh: ahmad01" class="field-input has-icon">
+      </div>
     </div>
+
     <div>
       <label for="loginPassword" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
-      <div style="position: relative;">
-        <input id="loginPassword" type="password" required placeholder="Masukkan password" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" style="padding-right: 2.5rem;">
-        <button type="button" onclick="togglePassword('loginPassword', this)" aria-label="Tampilkan password" style="position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); background: transparent; border: 0; padding: 0.25rem; cursor: pointer; color: #64748b;">
+      <div class="input-wrap">
+        <span class="input-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <input id="loginPassword" type="password" required placeholder="Masukkan password" class="field-input has-icon has-toggle">
+        <button type="button" onclick="togglePassword('loginPassword', this)" aria-label="Tampilkan password" class="toggle-pw-btn">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
       </div>
     </div>
-    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition">
+
+    <button type="submit" class="btn-primary">
       Masuk ke Dashboard
     </button>
+
+    <!-- Ganti 6281234567890 dengan nomor WhatsApp Admin -->
+    <p class="text-center text-slate-500" style="font-size: 0.78rem; margin-top: 0.75rem;">
+      Lupa password atau kendala akun?
+      <a href="https://wa.me/6281234567890?text=Assalamu'alaikum%20Admin%2C%20saya%20lupa%20password%20akun%20Web%20Pengajian" target="_blank" rel="noopener noreferrer" style="color: #047857; font-weight: 600; text-decoration: underline;">
+        Hubungi Admin
+      </a>
+    </p>
   </form>
 
   <!-- Form Daftar Akun -->
   <form id="registerForm" class="space-y-3 hidden">
+    <div class="section-label">1. Informasi Akun</div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
         <label for="regId" class="block text-sm font-medium text-slate-700 mb-1">Buat ID Pengguna <span style="color: #ef4444;">*</span></label>
-        <input id="regId" type="text" required placeholder="contoh: budi_jamaah" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <input id="regId" type="text" required placeholder="contoh: budi_jamaah" class="field-input has-icon">
+        </div>
       </div>
       <div>
-        <label for="regPassword" class="block text-sm font-medium text-slate-700 mb-1">Password (Min. 6 karakter) <span style="color: #ef4444;">*</span></label>
-        <div style="position: relative;">
-          <input id="regPassword" type="password" minlength="6" required placeholder="Buat password" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" style="padding-right: 2.5rem;">
-          <button type="button" onclick="togglePassword('regPassword', this)" aria-label="Tampilkan password" style="position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); background: transparent; border: 0; padding: 0.25rem; cursor: pointer; color: #64748b;">
+        <label for="regPassword" class="block text-sm font-medium text-slate-700 mb-1">Password <span style="color: #ef4444;">*</span></label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <input id="regPassword" type="password" minlength="6" required placeholder="Min. 6 karakter" oninput="checkPasswordStrength(this.value)" class="field-input has-icon has-toggle">
+          <button type="button" onclick="togglePassword('regPassword', this)" aria-label="Tampilkan password" class="toggle-pw-btn">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
+        </div>
+        <div class="pw-meter-track">
+          <div id="pwStrengthBar" class="pw-meter-fill"></div>
+        </div>
+        <p id="pwStrengthText" class="text-slate-500" style="font-size: 0.7rem; margin-top: 0.2rem;">Minimal 6 karakter</p>
+      </div>
+    </div>
+
+    <div class="section-label">2. Data Diri Jamaah</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label for="regNama" class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap <span style="color: #ef4444;">*</span></label>
+        <input id="regNama" type="text" required placeholder="Nama lengkap jamaah" class="field-input">
+      </div>
+      <div>
+        <label for="regHp" class="block text-sm font-medium text-slate-700 mb-1">No. HP / WhatsApp (Opsional)</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </span>
+          <input id="regHp" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" class="field-input has-icon">
         </div>
       </div>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
-        <label for="regNama" class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap <span style="color: #ef4444;">*</span></label>
-        <input id="regNama" type="text" required placeholder="Nama lengkap jamaah" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-      </div>
-      <div>
-        <label for="regHp" class="block text-sm font-medium text-slate-700 mb-1">No. HP / WhatsApp (Opsional)</label>
-        <input id="regHp" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div>
         <label for="regGender" class="block text-sm font-medium text-slate-700 mb-1">Jenis Kelamin <span style="color: #ef4444;">*</span></label>
-        <select id="regGender" required class="w-full px-3 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <option value="">Pilih jenis kelamin</option>
-          <option value="Laki-laki">Laki-laki</option>
-          <option value="Perempuan">Perempuan</option>
+        <select id="regGender" required onchange="this.style.color = this.value ? '#0f172a' : '#94a3b8'" class="field-input" style="color: #94a3b8;">
+          <option value="" style="color: #94a3b8;">Pilih jenis kelamin</option>
+          <option value="Laki-laki" style="color: #0f172a;">Laki-laki</option>
+          <option value="Perempuan" style="color: #0f172a;">Perempuan</option>
         </select>
       </div>
       <div>
         <label for="regTempatLahir" class="block text-sm font-medium text-slate-700 mb-1">Tempat Lahir <span style="color: #ef4444;">*</span></label>
-        <input id="regTempatLahir" type="text" required placeholder="Kota / Kabupaten lahir" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <input id="regTempatLahir" type="text" required placeholder="Kota / Kabupaten lahir" class="field-input">
       </div>
     </div>
 
     <div>
       <label for="regTanggalLahir" class="block text-sm font-medium text-slate-700 mb-1">Tanggal Lahir <span style="color: #ef4444;">*</span></label>
-      <input id="regTanggalLahir" type="date" required class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-      <p class="text-slate-500" style="font-size: 0.75rem; margin-top: 0.25rem;">
+      <input id="regTanggalLahir" type="date" required class="field-input">
+      <p class="text-slate-500" style="font-size: 0.72rem; margin-top: 0.25rem;">
         Klik ikon kalender untuk memilih tanggal lahir dengan mudah.
       </p>
     </div>
 
+    <div class="section-label">3. Wilayah Pengajian</div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
         <label for="regDaerah" class="block text-sm font-medium text-slate-700 mb-1">Daerah <span style="color: #ef4444;">*</span></label>
-        <input id="regDaerah" type="text" required placeholder="Contoh: Gresik Utara" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <input id="regDaerah" type="text" required placeholder="Contoh: Gresik Utara" class="field-input">
       </div>
       <div>
         <label for="regDesa" class="block text-sm font-medium text-slate-700 mb-1">Desa <span style="color: #ef4444;">*</span></label>
-        <input id="regDesa" type="text" required placeholder="Contoh: Desa Utara 2" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <input id="regDesa" type="text" required placeholder="Contoh: Desa Utara 2" class="field-input">
       </div>
     </div>
 
     <div>
       <label for="regKelompok" class="block text-sm font-medium text-slate-700 mb-1">Kelompok <span style="color: #ef4444;">*</span></label>
-      <input id="regKelompok" type="text" required placeholder="Nama kelompok" class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+      <input id="regKelompok" type="text" required placeholder="Nama kelompok" class="field-input">
     </div>
 
-    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition mt-2">
+    <button type="submit" class="btn-primary mt-2">
       Daftar &amp; Masuk
     </button>
+
+    <p class="text-center text-slate-500" style="font-size: 0.78rem; margin-top: 0.65rem;">
+      Sudah punya akun?
+      <button type="button" onclick="switchTab('login')" style="background: transparent; border: 0; padding: 0; color: #047857; font-weight: 600; text-decoration: underline; cursor: pointer;">
+        Masuk di sini
+      </button>
+    </p>
   </form>
-
-  <!-- Footer Bantuan -->
-  <p class="text-center text-slate-500" style="font-size: 0.75rem; margin-top: 1rem;">
-    Lupa password atau kendala akun?
-    <a href="https://wa.me/6281234567890?text=Assalamu'alaikum%20Admin%2C%20saya%20lupa%20password%20akun%20Web%20Pengajian" target="_blank" rel="noopener noreferrer" style="color: #047857; font-weight: 600; text-decoration: underline;">
-      Hubungi Admin
-    </a>
-  </p>
 </div>
-
   <script src="config.js"></script>
   <script>
     const alertBox = document.getElementById("alertBox");
