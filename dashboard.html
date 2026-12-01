@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -16,22 +16,44 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 min-h-screen text-slate-800 antialiased">
+<body class="bg-slate-50 min-h-screen text-slate-800 antialiased flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-4 right-4 z-50 hidden max-w-sm w-[calc(100%-2rem)] sm:w-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5 transition-all"></div>
+
+  <!-- Modal Konfirmasi Keluar -->
+  <div id="logoutModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <div class="w-11 h-11 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Keluar dari Akun?</h3>
+      <p class="text-sm text-slate-500 mt-1">Kamu perlu masuk kembali dengan ID dan password untuk mengakses dashboard.</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" onclick="closeLogoutModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          Batal
+        </button>
+        <button type="button" onclick="confirmLogout()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
+          Ya, Keluar
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Navbar -->
-  <nav class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 text-white shadow-md sticky top-0 z-20">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+  <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
           </svg>
         </div>
-        <div>
-          <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight" id="navOrgName">PENGAJIAN LDII PAC MOJOPURO</h1>
-          <p class="text-xs text-emerald-100/90 mt-0.5">
-            Halo, <span id="userGreeting" class="font-semibold text-white">Memuat...</span>
+        <div class="min-w-0">
+          <h1 class="font-bold text-sm sm:text-base leading-tight tracking-tight truncate" id="navOrgName">PENGAJIAN LDII PAC MOJOPURO</h1>
+          <p class="text-xs text-emerald-100/90 mt-0.5 truncate">
+            <span id="userGreeting" class="font-medium">Memuat akun...</span>
           </p>
         </div>
       </div>
@@ -41,156 +63,232 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           Ruang Admin
         </a>
-        <button onclick="logout()" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
+        <button type="button" onclick="openLogoutModal()" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
           Keluar
         </button>
       </div>
     </div>
-  </nav>
 
-  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
-
-    <!-- Ringkasan Statistik Jamaah -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        </div>
-        <div>
-          <p class="text-xs text-slate-500 font-medium">Total Hadir</p>
-          <p id="statHadir" class="text-xl font-bold text-slate-900">0</p>
-        </div>
+    <!-- Menu Navigasi Portal -->
+    <div class="bg-emerald-900/40 border-t border-white/10">
+      <div class="max-w-6xl mx-auto px-4 flex items-center gap-1 overflow-x-auto py-2">
+        <button type="button" data-tab="beranda" onclick="switchDashboardTab('beranda')" class="dash-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-white text-emerald-800 shadow-sm transition cursor-pointer">
+          Beranda &amp; Absensi
+        </button>
+        <button type="button" data-tab="pengumuman" onclick="switchDashboardTab('pengumuman')" class="dash-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-emerald-100 hover:bg-white/10 transition cursor-pointer">
+          Pengumuman <span id="tabPengumumanCount" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-600/80 text-white">0</span>
+        </button>
+        <button type="button" data-tab="organisasi" onclick="switchDashboardTab('organisasi')" class="dash-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-emerald-100 hover:bg-white/10 transition cursor-pointer">
+          Pengurus &amp; Profil
+        </button>
+        <button type="button" data-tab="profil" onclick="switchDashboardTab('profil')" class="dash-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-emerald-100 hover:bg-white/10 transition cursor-pointer">
+          Akun Saya
+        </button>
       </div>
+    </div>
+  </header>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
-        </div>
-        <div>
-          <p class="text-xs text-slate-500 font-medium">Izin / Sakit</p>
-          <p id="statIzinSakit" class="text-xl font-bold text-slate-900">0</p>
-        </div>
-      </div>
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-        </div>
-        <div>
-          <p class="text-xs text-slate-500 font-medium">Absen Dibuka</p>
-          <p id="statJadwalAktif" class="text-xl font-bold text-slate-900">0</p>
-        </div>
-      </div>
+    <!-- ==================== TAB 1: BERANDA & ABSENSI ==================== -->
+    <div id="view-beranda" class="space-y-6">
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <!-- Hero Banner & Highlight Acara -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <p id="todayDateLabel" class="text-xs font-medium text-emerald-200 uppercase tracking-wider"></p>
+            <h2 id="heroGreeting" class="text-xl sm:text-2xl font-bold mt-1">Assalamu'alaikum, Jamaah</h2>
+            <p class="text-xs sm:text-sm text-emerald-100/90 mt-1.5 max-w-xl">
+              Pantau jadwal pengajian, catat kehadiran secara tepat waktu, dan cek riwayat absensi kamu di satu tempat.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-white/15">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-emerald-100 font-medium">Tingkat Kehadiran Saya</span>
+              <span id="attendanceRateText" class="font-bold text-white">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/20 overflow-hidden">
+              <div id="attendanceRateBar" class="h-full bg-amber-300 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
         </div>
-        <div class="min-w-0">
-          <p class="text-xs text-slate-500 font-medium">Peran Akun</p>
-          <p id="statRole" class="text-sm font-bold text-slate-900 truncate">Jamaah</p>
-        </div>
-      </div>
-    </section>
 
-    <!-- 1. Absensi Pengajian Rutinan -->
-    <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <!-- Kartu Sorotan Jadwal Aktif -->
+        <div id="highlightEventBox" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Jadwal Absen Terdekat
+            </span>
+            <p class="text-sm text-slate-400 mt-3">Memuat jadwal aktif...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 Kartu Statistik -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Absensi Pengajian Rutinan</h2>
-            <p class="text-xs text-slate-500">Catat kehadiran kamu pada jadwal pengajian yang aktif</p>
+            <p class="text-xs text-slate-500 font-medium">Total Hadir</p>
+            <p id="statHadir" class="text-xl font-bold text-slate-900">0</p>
           </div>
         </div>
-      </div>
 
-      <form id="absenForm" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 mb-5">
-        <div class="md:col-span-5">
-          <label for="jadwalSelect" class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Jadwal Pengajian</label>
-          <select id="jadwalSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition"></select>
-        </div>
-        <div class="md:col-span-3">
-          <label for="statusSelect" class="block text-xs font-semibold text-slate-600 mb-1.5">Status Kehadiran</label>
-          <select id="statusSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition">
-            <option value="Hadir">Hadir</option>
-            <option value="Izin">Izin</option>
-            <option value="Sakit">Sakit</option>
-          </select>
-        </div>
-        <div class="md:col-span-4">
-          <label for="ketInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Keterangan (Opsional)</label>
-          <input id="ketInput" type="text" placeholder="Contoh: Tepat waktu / izin kerja"
-            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
-        </div>
-        <div class="md:col-span-12 flex justify-end">
-          <button id="absenSubmitBtn" type="submit" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
-            <span>Kirim Absensi</span>
-          </button>
-        </div>
-      </form>
-
-      <div id="absenMsg" class="hidden mb-4 p-3 rounded-xl text-sm border"></div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pt-2 border-t border-slate-100">
-        <h3 class="text-sm font-bold text-slate-800">Riwayat Absensi Saya</h3>
-        <select id="filterStatus" onchange="renderRiwayat()" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-          <option value="ALL">Semua Status</option>
-          <option value="Hadir">Hadir</option>
-          <option value="Izin">Izin</option>
-          <option value="Sakit">Sakit</option>
-        </select>
-      </div>
-
-      <div class="overflow-x-auto rounded-xl border border-slate-200">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
-              <th class="py-3 px-4 font-semibold">Pengajian</th>
-              <th class="py-3 px-4 font-semibold">Tanggal</th>
-              <th class="py-3 px-4 font-semibold">Status</th>
-              <th class="py-3 px-4 font-semibold">Keterangan</th>
-            </tr>
-          </thead>
-          <tbody id="riwayatAbsenBody" class="divide-y divide-slate-100 bg-white">
-            <tr>
-              <td colspan="4" class="py-6 px-4 text-center text-slate-400 text-sm">Memuat riwayat absensi...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 2. Pengumuman & Pengingat Acara -->
-    <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
-      <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Pengumuman &amp; Pengingat Acara</h2>
-            <p class="text-xs text-slate-500">Informasi jadwal dan kegiatan terbaru untuk jamaah</p>
+            <p class="text-xs text-slate-500 font-medium">Izin / Sakit</p>
+            <p id="statIzinSakit" class="text-xl font-bold text-slate-900">0</p>
           </div>
         </div>
-        <span id="pengumumanCountBadge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">0 acara</span>
-      </div>
-      <div id="pengumumanList" class="space-y-3">
-        <p class="text-sm text-slate-400">Memuat pengumuman...</p>
-      </div>
-    </section>
 
-    <!-- 3 & 4. Susunan Pengurus + Profil Organisasi -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Absen Dibuka</p>
+            <p id="statJadwalAktif" class="text-xl font-bold text-slate-900">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs text-slate-500 font-medium">Peran Akun</p>
+            <p id="statRole" class="text-sm font-bold text-slate-900 truncate">Jamaah</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Absensi Pengajian Rutinan -->
+      <section id="absenSection" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Absensi Pengajian Rutinan</h2>
+              <p class="text-xs text-slate-500">Pilih jadwal, status kehadiran, lalu kirim absensi</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="absenForm" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 mb-5">
+          <div class="md:col-span-5">
+            <label for="jadwalSelect" class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Jadwal Pengajian</label>
+            <select id="jadwalSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition"></select>
+          </div>
+          <div class="md:col-span-3">
+            <label for="statusSelect" class="block text-xs font-semibold text-slate-600 mb-1.5">Status Kehadiran</label>
+            <select id="statusSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition">
+              <option value="Hadir">Hadir</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+            </select>
+          </div>
+          <div class="md:col-span-4">
+            <label for="ketInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Keterangan (Opsional)</label>
+            <input id="ketInput" type="text" placeholder="Contoh: Tepat waktu / ada keperluan"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+          </div>
+          <div class="md:col-span-12 flex justify-end">
+            <button id="absenSubmitBtn" type="submit" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+              <span>Kirim Absensi</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="absenMsg" class="hidden mb-4 p-3 rounded-xl text-sm border"></div>
+
+        <!-- Toolbar Riwayat -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pt-4 border-t border-slate-100">
+          <h3 class="text-sm font-bold text-slate-800">Riwayat Absensi Saya</h3>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <input id="searchRiwayat" type="search" oninput="renderRiwayat()" placeholder="Cari nama pengajian..."
+              class="flex-1 sm:w-48 border border-slate-200 rounded-lg px-3 py-1.5 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <select id="filterStatus" onchange="renderRiwayat()" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+              <option value="ALL">Semua Status</option>
+              <option value="Hadir">Hadir</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+            </select>
+            <button type="button" onclick="downloadRiwayatCsv()" class="inline-flex items-center gap-1.5 border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Unduh CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-4 font-semibold">Pengajian</th>
+                <th class="py-3 px-4 font-semibold">Tanggal</th>
+                <th class="py-3 px-4 font-semibold">Status</th>
+                <th class="py-3 px-4 font-semibold">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="riwayatAbsenBody" class="divide-y divide-slate-100 bg-white">
+              <tr>
+                <td colspan="4" class="py-6 px-4 text-center text-slate-400 text-sm">Memuat riwayat absensi...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: PENGUMUMAN & ACARA ==================== -->
+    <div id="view-pengumuman" class="hidden space-y-4">
       <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
-        <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
-          <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Pengumuman &amp; Jadwal Pengajian</h2>
+              <p class="text-xs text-slate-500">Semua informasi kegiatan dan jadwal absensi aktif</p>
+            </div>
           </div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Susunan Pengurus</h2>
+
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <input id="searchPengumuman" type="search" oninput="renderPengumuman()" placeholder="Cari acara / lokasi..."
+              class="flex-1 sm:w-52 border border-slate-200 rounded-lg px-3 py-1.5 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <select id="filterPengumuman" onchange="renderPengumuman()" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+              <option value="ALL">Semua Acara</option>
+              <option value="ACTIVE">Absen Dibuka</option>
+            </select>
+          </div>
+        </div>
+        <div id="pengumumanList" class="space-y-3">
+          <p class="text-sm text-slate-400">Memuat pengumuman...</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 3: PENGURUS & PROFIL ORGANISASI ==================== -->
+    <div id="view-organisasi" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Susunan Pengurus</h2>
+          </div>
         </div>
         <ul id="pengurusList" class="divide-y divide-slate-100 text-sm">
           <li class="py-3 text-slate-400">Memuat daftar pengurus...</li>
@@ -209,12 +307,73 @@
         </div>
       </section>
     </div>
+
+    <!-- ==================== TAB 4: AKUN SAYA & GANTI PASSWORD ==================== -->
+    <div id="view-profil" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
+          <div id="profileAvatar" class="w-12 h-12 rounded-2xl bg-emerald-600 text-white font-bold text-lg flex items-center justify-center shrink-0">
+            J
+          </div>
+          <div class="min-w-0">
+            <h2 id="profileNameHeading" class="text-base sm:text-lg font-bold text-slate-900 truncate">Profil Jamaah</h2>
+            <p id="profileUsernameSub" class="text-xs text-slate-500 truncate">@username</p>
+          </div>
+        </div>
+        <dl id="profileDetailsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <dt class="text-xs text-slate-500">Status</dt>
+            <dd class="font-semibold text-slate-800 mt-0.5">Memuat data...</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+          <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Keamanan Akun</h2>
+            <p class="text-xs text-slate-500">Perbarui password akun kamu secara berkala</p>
+          </div>
+        </div>
+
+        <form id="changePasswordForm" class="space-y-4">
+          <div>
+            <label for="newPasswordInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Password Baru (Min. 6 karakter)</label>
+            <input id="newPasswordInput" type="password" minlength="6" required placeholder="Masukkan password baru"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+          </div>
+          <div>
+            <label for="confirmPasswordInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Konfirmasi Password Baru</label>
+            <input id="confirmPasswordInput" type="password" minlength="6" required placeholder="Ulangi password baru"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+          </div>
+          <div id="pwMsg" class="hidden p-3 rounded-xl text-sm border"></div>
+          <button id="pwSubmitBtn" type="submit" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+            Simpan Password Baru
+          </button>
+        </form>
+      </section>
+    </div>
+
   </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-auto">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <p id="footerOrgText">&copy; 2026 Pengajian LDII PAC Mojopuro</p>
+      <p>Portal Informasi &amp; Absensi Jamaah</p>
+    </div>
+  </footer>
 
   <script src="config.js"></script>
   <script>
     let currentUser = null;
+    let currentProfile = null;
+    let allPengumuman = [];
     let allRiwayat = [];
+    let toastTimer = null;
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
@@ -237,30 +396,69 @@
       });
     }
 
+    function getTimeGreeting() {
+      const hour = new Date().getHours();
+      if (hour < 11) return "Selamat Pagi";
+      if (hour < 15) return "Selamat Siang";
+      if (hour < 18) return "Selamat Sore";
+      return "Selamat Malam";
+    }
+
     function getStatusBadge(status) {
-      if (status === "Hadir") {
-        return "bg-emerald-100 text-emerald-800 border border-emerald-200";
-      }
-      if (status === "Izin") {
-        return "bg-amber-100 text-amber-800 border border-amber-200";
-      }
-      if (status === "Sakit") {
-        return "bg-rose-100 text-rose-800 border border-rose-200";
-      }
+      if (status === "Hadir") return "bg-emerald-100 text-emerald-800 border border-emerald-200";
+      if (status === "Izin") return "bg-amber-100 text-amber-800 border border-amber-200";
+      if (status === "Sakit") return "bg-rose-100 text-rose-800 border border-rose-200";
       return "bg-slate-100 text-slate-700 border border-slate-200";
     }
 
     function getInitials(name) {
       if (!name) return "J";
-      return name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((n) => n[0]?.toUpperCase() || "")
-        .join("");
+      return name.trim().split(/\s+/).slice(0, 2).map((n) => n[0]?.toUpperCase() || "").join("");
     }
 
-    async function logout() {
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.className = `fixed top-4 right-4 z-50 max-w-sm w-[calc(100%-2rem)] sm:w-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5 transition-all ${
+        isErr
+          ? "bg-rose-50 text-rose-800 border-rose-200"
+          : "bg-emerald-50 text-emerald-800 border-emerald-200"
+      }`;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 4000);
+    }
+
+    function switchDashboardTab(tabName) {
+      const views = ["beranda", "pengumuman", "organisasi", "profil"];
+      views.forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== tabName);
+      });
+      document.querySelectorAll(".dash-tab").forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? "dash-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-white text-emerald-800 shadow-sm transition cursor-pointer"
+          : "dash-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-emerald-100 hover:bg-white/10 transition cursor-pointer";
+      });
+    }
+
+    function quickAbsen(pengumumanId) {
+      switchDashboardTab("beranda");
+      const select = document.getElementById("jadwalSelect");
+      select.value = String(pengumumanId);
+      document.getElementById("absenSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("statusSelect").focus();
+    }
+
+    function openLogoutModal() {
+      document.getElementById("logoutModal").classList.remove("hidden");
+    }
+
+    function closeLogoutModal() {
+      document.getElementById("logoutModal").classList.add("hidden");
+    }
+
+    async function confirmLogout() {
       await supabaseClient.auth.signOut();
       window.location.href = "index.html";
     }
@@ -269,26 +467,31 @@
       const el = document.getElementById("absenMsg");
       el.textContent = msg;
       el.className = `mb-4 p-3 rounded-xl text-sm border ${
-        isErr
-          ? "bg-rose-50 text-rose-700 border-rose-200"
-          : "bg-emerald-50 text-emerald-700 border-emerald-200"
+        isErr ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"
       }`;
       el.classList.remove("hidden");
+      showToast(msg, isErr);
     }
 
     function renderRiwayat() {
       const filter = document.getElementById("filterStatus").value;
+      const keyword = document.getElementById("searchRiwayat").value.trim().toLowerCase();
       const body = document.getElementById("riwayatAbsenBody");
-      const filtered = filter === "ALL"
-        ? allRiwayat
-        : allRiwayat.filter((r) => r.status === filter);
+
+      const filtered = allRiwayat.filter((r) => {
+        const matchStatus = filter === "ALL" || r.status === filter;
+        const judul = (r.pengumuman?.judul || "").toLowerCase();
+        const ket = (r.keterangan || "").toLowerCase();
+        const matchSearch = !keyword || judul.includes(keyword) || ket.includes(keyword);
+        return matchStatus && matchSearch;
+      });
 
       body.innerHTML = "";
       if (filtered.length === 0) {
         body.innerHTML = `
           <tr>
             <td colspan="4" class="py-6 px-4 text-slate-500 text-center text-sm">
-              ${allRiwayat.length === 0 ? "Belum ada riwayat absensi." : "Tidak ada riwayat dengan status tersebut."}
+              ${allRiwayat.length === 0 ? "Belum ada riwayat absensi." : "Tidak ada riwayat yang cocok dengan pencarian/filter."}
             </td>
           </tr>
         `;
@@ -311,7 +514,117 @@
       });
     }
 
+    function downloadRiwayatCsv() {
+      if (!allRiwayat.length) {
+        showToast("Belum ada data riwayat untuk diunduh.", true);
+        return;
+      }
+      const csvEscape = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const headers = ["Pengajian", "Tanggal", "Status", "Keterangan"];
+      const rows = allRiwayat.map((r) => [
+        csvEscape(r.pengumuman?.judul || "-"),
+        csvEscape(r.pengumuman?.tanggal_acara || "-"),
+        csvEscape(r.status),
+        csvEscape(r.keterangan || "-")
+      ].join(","));
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `riwayat-absensi-${currentProfile?.username || "jamaah"}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Rekap absensi berhasil diunduh.");
+    }
+
+    function renderPengumuman() {
+      const keyword = document.getElementById("searchPengumuman").value.trim().toLowerCase();
+      const filter = document.getElementById("filterPengumuman").value;
+      const listEl = document.getElementById("pengumumanList");
+
+      const filtered = allPengumuman.filter((item) => {
+        const matchActive = filter === "ALL" || item.is_aktif_absen;
+        const matchKeyword = !keyword ||
+          (item.judul || "").toLowerCase().includes(keyword) ||
+          (item.isi || "").toLowerCase().includes(keyword) ||
+          (item.lokasi || "").toLowerCase().includes(keyword);
+        return matchActive && matchKeyword;
+      });
+
+      listEl.innerHTML = "";
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-500 py-6 text-center">Tidak ada pengumuman yang sesuai.</p>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        listEl.innerHTML += `
+          <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-50/70 to-white border border-emerald-100 hover:border-emerald-200 transition">
+            <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-bold text-emerald-950 text-base">${escapeHtml(item.judul)}</h3>
+                ${item.is_aktif_absen ? `<span class="text-[11px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full">Absen Dibuka</span>` : ""}
+              </div>
+              <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full whitespace-nowrap">
+                ${formatTanggal(item.tanggal_acara)} • ${escapeHtml(item.waktu_acara)}
+              </span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed mb-3">${escapeHtml(item.isi)}</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-emerald-100/80">
+              <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Lokasi: ${escapeHtml(item.lokasi || "-")}</span>
+              </p>
+              ${item.is_aktif_absen ? `
+                <button type="button" onclick="quickAbsen(${Number(item.id)})" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg transition cursor-pointer">
+                  Absen Sekarang &rarr;
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function renderProfileTab(profile) {
+      if (!profile) return;
+      document.getElementById("profileAvatar").textContent = getInitials(profile.nama_lengkap);
+      document.getElementById("profileNameHeading").textContent = profile.nama_lengkap || "Jamaah";
+      document.getElementById("profileUsernameSub").textContent = `@${profile.username || "-"} • ${profile.role === "admin" ? "Admin Pengurus" : "Jamaah"}`;
+
+      const fields = [
+        ["Nama Lengkap", profile.nama_lengkap],
+        ["ID Pengguna", profile.username ? `@${profile.username}` : null],
+        ["Peran", profile.role === "admin" ? "Admin Pengurus" : "Jamaah"],
+        ["No. HP / WhatsApp", profile.no_hp || profile.hp],
+        ["Jenis Kelamin", profile.jenis_kelamin || profile.gender],
+        ["Tempat Lahir", profile.tempat_lahir],
+        ["Tanggal Lahir", profile.tanggal_lahir ? formatTanggal(profile.tanggal_lahir) : null],
+        ["Daerah", profile.daerah],
+        ["Desa", profile.desa],
+        ["Kelompok", profile.kelompok]
+      ].filter(([, val]) => val !== undefined && val !== null && String(val).trim() !== "");
+
+      const container = document.getElementById("profileDetailsList");
+      container.innerHTML = fields.map(([label, val]) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <dt class="text-xs text-slate-500">${escapeHtml(label)}</dt>
+          <dd class="font-semibold text-slate-800 mt-0.5 break-words">${escapeHtml(val)}</dd>
+        </div>
+      `).join("");
+    }
+
     async function loadData() {
+      document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session?.user) {
         window.location.href = "index.html";
@@ -326,13 +639,16 @@
         .eq("id", currentUser.id)
         .maybeSingle();
 
+      currentProfile = profile;
       if (profile) {
         document.getElementById("userGreeting").textContent = `${profile.nama_lengkap} (@${profile.username})`;
+        document.getElementById("heroGreeting").textContent = `${getTimeGreeting()}, ${profile.nama_lengkap}`;
         const isAdmin = profile.role === "admin";
         document.getElementById("statRole").textContent = isAdmin ? "Admin Pengurus" : "Jamaah";
         if (isAdmin) {
           document.getElementById("adminLink").classList.remove("hidden");
         }
+        renderProfileTab(profile);
       }
 
       // Profil Organisasi
@@ -343,7 +659,9 @@
         .maybeSingle();
 
       if (org) {
-        document.getElementById("navOrgName").textContent = org.nama_organisasi || "PENGAJIAN LDII PAC MOJOPURO";
+        const orgName = org.nama_organisasi || "PENGAJIAN LDII PAC MOJOPURO";
+        document.getElementById("navOrgName").textContent = orgName;
+        document.getElementById("footerOrgText").textContent = `© ${new Date().getFullYear()} ${orgName}`;
         document.getElementById("profilOrgBox").innerHTML = `
           <div>
             <p class="font-bold text-base text-slate-900">${escapeHtml(org.nama_organisasi)}</p>
@@ -370,51 +688,58 @@
         .select("*")
         .order("tanggal_acara", { ascending: false });
 
+      allPengumuman = pengumuman || [];
+      document.getElementById("tabPengumumanCount").textContent = allPengumuman.length;
+
       const select = document.getElementById("jadwalSelect");
       select.innerHTML = "";
-      const listEl = document.getElementById("pengumumanList");
-      listEl.innerHTML = "";
-      let activeCount = 0;
+      const activeEvents = allPengumuman.filter((item) => item.is_aktif_absen);
 
-      if (!pengumuman || pengumuman.length === 0) {
-        document.getElementById("pengumumanCountBadge").textContent = "0 acara";
-        listEl.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">Belum ada pengumuman atau jadwal pengajian.</p>`;
-        select.innerHTML = `<option value="">Tidak ada jadwal tersedia</option>`;
-      } else {
-        document.getElementById("pengumumanCountBadge").textContent = `${pengumuman.length} acara`;
-        pengumuman.forEach((item) => {
-          if (item.is_aktif_absen) {
-            activeCount++;
-            const opt = document.createElement("option");
-            opt.value = item.id;
-            opt.textContent = `${item.judul} (${formatTanggal(item.tanggal_acara)} • ${item.waktu_acara})`;
-            select.appendChild(opt);
-          }
-
-          listEl.innerHTML += `
-            <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-50/70 to-white border border-emerald-100 hover:border-emerald-200 transition">
-              <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="font-bold text-emerald-950 text-base">${escapeHtml(item.judul)}</h3>
-                  ${item.is_aktif_absen ? `<span class="text-[11px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full">Absen Dibuka</span>` : ""}
-                </div>
-                <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full whitespace-nowrap">
-                  ${formatTanggal(item.tanggal_acara)} • ${escapeHtml(item.waktu_acara)}
-                </span>
-              </div>
-              <p class="text-sm text-slate-700 leading-relaxed mb-2">${escapeHtml(item.isi)}</p>
-              <p class="text-xs text-slate-500 flex items-center gap-1.5">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                <span>Lokasi: ${escapeHtml(item.lokasi || "-")}</span>
-              </p>
-            </div>
-          `;
-        });
-        if (!select.innerHTML) {
-          select.innerHTML = `<option value="">Absensi sedang ditutup</option>`;
-        }
+      activeEvents.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = `${item.judul} (${formatTanggal(item.tanggal_acara)} • ${item.waktu_acara})`;
+        select.appendChild(opt);
+      });
+      if (!activeEvents.length) {
+        select.innerHTML = `<option value="">Absensi sedang ditutup</option>`;
       }
-      document.getElementById("statJadwalAktif").textContent = activeCount;
+
+      document.getElementById("statJadwalAktif").textContent = activeEvents.length;
+
+      const highlightBox = document.getElementById("highlightEventBox");
+      if (activeEvents.length > 0) {
+        const nextEv = activeEvents[0];
+        highlightBox.innerHTML = `
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Absen Sedang Dibuka
+            </span>
+            <h3 class="font-bold text-slate-900 text-base mt-3">${escapeHtml(nextEv.judul)}</h3>
+            <p class="text-xs text-slate-500 mt-1">${formatTanggal(nextEv.tanggal_acara)} • ${escapeHtml(nextEv.waktu_acara)}</p>
+            <p class="text-xs text-slate-500 mt-0.5 truncate">Lokasi: ${escapeHtml(nextEv.lokasi || "-")}</p>
+          </div>
+          <button type="button" onclick="quickAbsen(${Number(nextEv.id)})" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl transition cursor-pointer">
+            Isi Absensi Sekarang
+          </button>
+        `;
+      } else {
+        highlightBox.innerHTML = `
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+              Info Jadwal
+            </span>
+            <h3 class="font-bold text-slate-800 text-sm mt-3">Belum ada sesi absensi aktif</h3>
+            <p class="text-xs text-slate-500 mt-1">Cek tab Pengumuman untuk melihat daftar jadwal dan kegiatan terbaru.</p>
+          </div>
+          <button type="button" onclick="switchDashboardTab('pengumuman')" class="mt-4 w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 rounded-xl transition cursor-pointer">
+            Lihat Pengumuman
+          </button>
+        `;
+      }
+
+      renderPengumuman();
 
       // Susunan Pengurus
       const { data: pengurus } = await supabaseClient
@@ -425,7 +750,7 @@
       const pengurusEl = document.getElementById("pengurusList");
       pengurusEl.innerHTML = "";
       if (!pengurus || pengurus.length === 0) {
-        pengurusEl.innerHTML = `<li class="py-4 text-slate-500 text-center">Susunan pengurus belum ditambahkan.</li>`;
+        pengurusEl.innerHTML = `<li class="py-6 text-slate-500 text-center">Susunan pengurus belum ditambahkan.</li>`;
       } else {
         pengurus.forEach((p) => {
           pengurusEl.innerHTML += `
@@ -452,9 +777,12 @@
       allRiwayat = riwayat || [];
       const totalHadir = allRiwayat.filter((r) => r.status === "Hadir").length;
       const totalIzinSakit = allRiwayat.filter((r) => r.status === "Izin" || r.status === "Sakit").length;
+      const rate = allRiwayat.length > 0 ? Math.round((totalHadir / allRiwayat.length) * 100) : 0;
 
       document.getElementById("statHadir").textContent = totalHadir;
       document.getElementById("statIzinSakit").textContent = totalIzinSakit;
+      document.getElementById("attendanceRateText").textContent = `${rate}% (${totalHadir}/${allRiwayat.length})`;
+      document.getElementById("attendanceRateBar").style.width = `${rate}%`;
       renderRiwayat();
     }
 
@@ -472,13 +800,7 @@
       const submitBtn = document.getElementById("absenSubmitBtn");
       const originalHtml = submitBtn.innerHTML;
       submitBtn.disabled = true;
-      submitBtn.innerHTML = `
-        <svg class="animate-spin w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-        </svg>
-        <span>Menyimpan...</span>
-      `;
+      submitBtn.innerHTML = `<span>Menyimpan...</span>`;
 
       const { error } = await supabaseClient
         .from("absensi")
@@ -500,6 +822,40 @@
       document.getElementById("ketInput").value = "";
       showAbsenMsg("Absensi berhasil disimpan!");
       await loadData();
+    });
+
+    document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pw = document.getElementById("newPasswordInput").value;
+      const confirmPw = document.getElementById("confirmPasswordInput").value;
+      const msgEl = document.getElementById("pwMsg");
+      const btn = document.getElementById("pwSubmitBtn");
+
+      if (pw !== confirmPw) {
+        msgEl.textContent = "Konfirmasi password tidak cocok.";
+        msgEl.className = "p-3 rounded-xl text-sm border bg-rose-50 text-rose-700 border-rose-200";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      const { error } = await supabaseClient.auth.updateUser({ password: pw });
+      btn.disabled = false;
+      btn.textContent = "Simpan Password Baru";
+
+      if (error) {
+        msgEl.textContent = "Gagal mengubah password: " + error.message;
+        msgEl.className = "p-3 rounded-xl text-sm border bg-rose-50 text-rose-700 border-rose-200";
+        msgEl.classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("changePasswordForm").reset();
+      msgEl.textContent = "Password berhasil diperbarui!";
+      msgEl.className = "p-3 rounded-xl text-sm border bg-emerald-50 text-emerald-700 border-emerald-200";
+      msgEl.classList.remove("hidden");
+      showToast("Password berhasil diperbarui!");
     });
 
     loadData();
