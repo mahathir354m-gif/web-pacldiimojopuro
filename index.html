@@ -312,12 +312,12 @@
   <script>
     const alertBox = document.getElementById("alertBox");
     function showAlert(msg, isError = true) {
-      alertBox.textContent = msg;
-      alertBox.className = `mb-4 p-3 rounded-lg text-sm ${
-        isError ? "bg-red-100 text-red-700 border border-red-200" : "bg-emerald-100 text-emerald-700 border border-emerald-200"
-      }`;
-      alertBox.classList.remove("hidden");
-    }
+  alertBox.textContent = msg;
+  alertBox.className = "mb-4 p-3 rounded-lg text-sm border";
+  alertBox.style.backgroundColor = isError ? "#fee2e2" : "#d1fae5";
+  alertBox.style.color = isError ? "#b91c1c" : "#047857";
+  alertBox.style.borderColor = isError ? "#fecaca" : "#a7f3d0";
+}
 
     function togglePassword(inputId, btn) {
   const input = document.getElementById(inputId);
