@@ -3,487 +3,837 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Masuk / Daftar - Web Pengajian</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E">
+  <title>Panel Admin - Web Pengajian LDII</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style id="ui-polish">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
     body {
       font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-      background: linear-gradient(135deg, #f8fafc 0%, #ecfdf5 50%, #f1f5f9 100%);
-      color: #0f172a;
-    }
-    .auth-card {
-      position: relative;
-      overflow: hidden;
-      max-width: 33rem;
-      border-radius: 1.25rem;
-      padding: 1.75rem;
-      border-color: #e2e8f0;
-      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
-    }
-    .auth-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: linear-gradient(90deg, #059669, #10b981, #047857);
-    }
-    .tab-bar {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.375rem;
-      padding: 0.25rem;
-      border-radius: 0.75rem;
-      margin-bottom: 1.25rem;
-      background-color: #f1f5f9;
-    }
-    .tab-bar button {
-      transition: all 0.2s ease;
-      cursor: pointer;
-    }
-    .input-wrap {
-      position: relative;
-    }
-    .input-icon {
-      position: absolute;
-      left: 0.75rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #94a3b8;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-    }
-    .field-input {
-      width: 100%;
-      padding: 0.55rem 0.75rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 0.625rem;
-      font-size: 0.875rem;
-      line-height: 1.25rem;
-      background-color: #ffffff;
-      color: #0f172a;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .field-input.has-icon {
-      padding-left: 2.35rem;
-    }
-    .field-input.has-toggle {
-      padding-right: 2.5rem;
-    }
-    .field-input:focus {
-      outline: none;
-      border-color: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
-    }
-    .toggle-pw-btn {
-      position: absolute;
-      right: 0.65rem;
-      top: 50%;
-      transform: translateY(-50%);
-      background: transparent;
-      border: 0;
-      padding: 0.25rem;
-      cursor: pointer;
-      color: #64748b;
-      display: flex;
-      align-items: center;
-    }
-    .toggle-pw-btn:hover {
-      color: #047857;
-    }
-    .section-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #047857;
-      padding-bottom: 0.35rem;
-      margin-top: 0.35rem;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .pw-meter-track {
-      height: 4px;
-      border-radius: 9999px;
-      background-color: #e2e8f0;
-      overflow: hidden;
-      margin-top: 0.35rem;
-    }
-    .pw-meter-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 9999px;
-      transition: width 0.25s ease, background-color 0.25s ease;
-    }
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 0.9rem;
-      padding: 0.65rem 1rem;
-      border-radius: 0.625rem;
-      border: 0;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-    }
-    .btn-primary:hover {
-      filter: brightness(1.05);
-      box-shadow: 0 6px 16px rgba(4, 120, 87, 0.28);
-    }
-    .btn-primary:active {
-      transform: translateY(1px);
     }
   </style>
 </head>
-<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
-<div class="bg-white w-full border auth-card">
-  <!-- Banner Foto Atas -->
-  <div style="position: relative; margin: -1.75rem -1.75rem 1.25rem -1.75rem; height: 140px; overflow: hidden;">
-    <img src="masjid.jpg" alt="Suasana Masjid" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-    <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(4, 120, 87, 0.85), rgba(15, 23, 42, 0.25)); display: flex; align-items: flex-end; padding: 1rem 1.5rem;">
-      <span style="color: #ffffff; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(255,255,255,0.18); backdrop-filter: blur(4px); padding: 0.25rem 0.65rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.28);">
-        PAC LDII Mojopuro
-      </span>
-    </div>
-  </div>
+<body class="bg-slate-100 min-h-screen text-slate-800 antialiased flex flex-col">
 
-  <!-- Header -->
-  <div class="text-center mb-6">
-  <!-- Header -->
-  <div class="bg-white w-full border auth-card">
-  <!-- Header -->
-  <div class="text-center mb-6">
-    <div style="width: 3.5rem; height: 3.5rem; border-radius: 9999px; background-color: #ecfdf5; color: #047857; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; border: 1px solid #a7f3d0; box-shadow: 0 2px 8px rgba(4, 120, 87, 0.12);">
-      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-      </svg>
-    </div>
-    <h1 class="text-2xl font-bold text-emerald-700" style="letter-spacing: -0.02em;">KELOMPOK MOJOPURO</h1>
-    <p class="text-sm text-slate-500" style="margin-top: 0.15rem;">Portal Pengajian &amp; Data Jamaah</p>
-  </div>
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-4 right-4 z-50 hidden max-w-sm w-[calc(100%-2rem)] sm:w-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5"></div>
 
-  <!-- Tab Switcher -->
-  <div class="tab-bar" role="tablist">
-    <button id="tabLogin" type="button" role="tab" onclick="switchTab('login')" class="py-2 rounded-lg text-sm font-semibold bg-white text-emerald-700 shadow">
-      Masuk
-    </button>
-    <button id="tabRegister" type="button" role="tab" onclick="switchTab('register')" class="py-2 rounded-lg text-sm font-semibold text-slate-600">
-      Daftar Akun
-    </button>
-  </div>
-
-  <!-- Kotak Pesan Error / Sukses -->
-  <div id="alertBox" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
-
-  <!-- Form Masuk -->
-  <form id="loginForm" class="space-y-4">
-    <div>
-      <label for="loginId" class="block text-sm font-medium text-slate-700 mb-1">ID Pengguna (Username)</label>
-      <div class="input-wrap">
-        <span class="input-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </span>
-        <input id="loginId" type="text" required placeholder="contoh: ahmad01" class="field-input has-icon">
+  <!-- Modal Konfirmasi Hapus -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <div class="w-11 h-11 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Konfirmasi Hapus</h3>
+      <p id="deleteModalDesc" class="text-sm text-slate-500 mt-1">Data yang dihapus tidak dapat dikembalikan.</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="confirmDeleteBtn" type="button" onclick="executeDelete()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
+          Ya, Hapus
+        </button>
       </div>
     </div>
+  </div>
 
-    <div>
-      <label for="loginPassword" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
-      <div class="input-wrap">
-        <span class="input-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        </span>
-        <input id="loginPassword" type="password" required placeholder="Masukkan password" class="field-input has-icon has-toggle">
-        <button type="button" onclick="togglePassword('loginPassword', this)" aria-label="Tampilkan password" class="toggle-pw-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+  <!-- Modal Konfirmasi Keluar -->
+  <div id="logoutModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-base font-bold text-slate-900">Keluar dari Panel Admin?</h3>
+      <p class="text-sm text-slate-500 mt-1">Kamu perlu login kembali untuk mengakses halaman pengurus.</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" onclick="closeLogoutModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          Batal
+        </button>
+        <button type="button" onclick="confirmLogout()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
+          Ya, Keluar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-400 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg text-amber-400 leading-tight">Panel Admin Pengajian</h1>
+          <p class="text-xs text-slate-300 mt-0.5">Kelola jadwal, rekap absensi, jamaah, pengurus &amp; organisasi</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Tampilan Jamaah
+        </a>
+        <button type="button" onclick="openLogoutModal()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
+          Keluar
         </button>
       </div>
     </div>
 
-    <button type="submit" class="btn-primary">
-      Masuk ke Dashboard
-    </button>
+    <!-- Menu Tab Admin -->
+    <div class="bg-slate-950/50 border-t border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 flex items-center gap-1 overflow-x-auto py-2">
+        <button type="button" data-tab="rekap" onclick="switchAdminTab('rekap')" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-amber-400 text-slate-900 shadow-sm transition cursor-pointer">
+          Rekap Absensi
+        </button>
+        <button type="button" data-tab="pengumuman" onclick="switchAdminTab('pengumuman')" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-white/10 transition cursor-pointer">
+          Jadwal &amp; Pengumuman
+        </button>
+        <button type="button" data-tab="jamaah" onclick="switchAdminTab('jamaah')" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-white/10 transition cursor-pointer">
+          Data Jamaah
+        </button>
+        <button type="button" data-tab="pengaturan" onclick="switchAdminTab('pengaturan')" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-white/10 transition cursor-pointer">
+          Pengurus &amp; Organisasi
+        </button>
+      </div>
+    </div>
+  </header>
 
-    <!-- Ganti 6281234567890 dengan nomor WhatsApp Admin -->
-    <p class="text-center text-slate-500" style="font-size: 0.78rem; margin-top: 0.75rem;">
-      Lupa password atau kendala akun?
-      <a href="https://wa.me/6282228334214?text=Assalamu'alaikum%20Admin%2C%20saya%20lupa%20password%20akun%20Web%20Pengajian" target="_blank" rel="noopener noreferrer" style="color: #047857; font-weight: 600; text-decoration: underline;">
-        Hubungi Admin
-      </a>
-    </p>
-  </form>
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+    <div id="adminAlert" class="hidden p-3.5 rounded-xl text-sm border"></div>
 
-  <!-- Form Daftar Akun -->
-  <form id="registerForm" class="space-y-3 hidden">
-    <div class="section-label">1. Informasi Akun</div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div>
-        <label for="regId" class="block text-sm font-medium text-slate-700 mb-1">Buat ID Pengguna <span style="color: #ef4444;">*</span></label>
-        <div class="input-wrap">
-          <span class="input-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <div id="adminAlert" class="hidden p-3.5 rounded-xl text-sm border"></div>
+
+    <!-- TAMBAHKAN BLOK INI -->
+    <!-- Banner Sambutan Admin -->
+    <section class="relative overflow-hidden rounded-2xl bg-slate-900 text-white p-5 sm:p-6 shadow-sm border border-slate-800">
+      <img src="masjid.jpg" alt="Masjid Organisasi" class="absolute inset-0 w-full h-full object-cover opacity-40" />
+      <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-slate-900/50"></div>
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-400/15 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
+            Ruang Pengurus
           </span>
-          <input id="regId" type="text" required placeholder="contoh: budi_mojopuro" class="field-input has-icon">
+          <h2 class="text-lg sm:text-xl font-bold mt-2">Kelola Pengajian &amp; Data Jamaah</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Publikasikan jadwal baru, pantau kehadiran, dan unduh laporan kapan saja.</p>
+        </div>
+        <button type="button" onclick="switchAdminTab('pengumuman')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0">
+          + Buat Jadwal Baru
+        </button>
+      </div>
+    </section>
+
+    <!-- Ringkasan Statistik Admin -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 font-medium">Jamaah Terdaftar</p>
+          <p id="statTotalJamaah" class="text-xl font-bold text-slate-900">0</p>
         </div>
       </div>
-      <div>
-        <label for="regPassword" class="block text-sm font-medium text-slate-700 mb-1">Password <span style="color: #ef4444;">*</span></label>
-        <div class="input-wrap">
-          <span class="input-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </span>
-          <input id="regPassword" type="password" minlength="6" required placeholder="Min. 6 karakter" oninput="checkPasswordStrength(this.value)" class="field-input has-icon has-toggle">
-          <button type="button" onclick="togglePassword('regPassword', this)" aria-label="Tampilkan password" class="toggle-pw-btn">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 font-medium">Total Absensi</p>
+          <p id="statTotalAbsen" class="text-xl font-bold text-slate-900">0</p>
+          <p id="statHadirDetail" class="text-[11px] text-emerald-700 font-medium">0 hadir</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 font-medium">Absen Dibuka</p>
+          <p id="statAcaraAktif" class="text-xl font-bold text-slate-900">0</p>
+          <p id="statTotalAcara" class="text-[11px] text-slate-500">dari 0 acara</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 font-medium">Total Pengurus</p>
+          <p id="statTotalPengurus" class="text-xl font-bold text-slate-900">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: REKAP ABSENSI ==================== -->
+    <section id="tab-rekap" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Rekap Absensi Jamaah</h2>
+          <p class="text-xs text-slate-500">Pantau kehadiran jamaah per pengajian dan ekspor laporan</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="checkAdminAndLoad()" class="inline-flex items-center gap-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
+            Muat Ulang
+          </button>
+          <button type="button" onclick="downloadAbsensiCsv()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Unduh Laporan CSV
           </button>
         </div>
-        <div class="pw-meter-track">
-          <div id="pwStrengthBar" class="pw-meter-fill"></div>
-        </div>
-        <p id="pwStrengthText" class="text-slate-500" style="font-size: 0.7rem; margin-top: 0.2rem;">Minimal 6 karakter</p>
       </div>
-    </div>
 
-    <div class="section-label">2. Data Diri Jamaah</div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div>
-        <label for="regNama" class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap <span style="color: #ef4444;">*</span></label>
-        <input id="regNama" type="text" required placeholder="Nama lengkap jamaah" class="field-input">
-      </div>
-      <div>
-        <label for="regHp" class="block text-sm font-medium text-slate-700 mb-1">No. HP / WhatsApp </label>
-        <div class="input-wrap">
-          <span class="input-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          </span>
-          <input id="regHp" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" class="field-input has-icon">
-        </div>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div>
-        <label for="regGender" class="block text-sm font-medium text-slate-700 mb-1">Jenis Kelamin <span style="color: #ef4444;">*</span></label>
-        <select id="regGender" required onchange="this.style.color = this.value ? '#0f172a' : '#94a3b8'" class="field-input" style="color: #94a3b8;">
-          <option value="" style="color: #94a3b8;">Pilih jenis kelamin</option>
-          <option value="Laki-laki" style="color: #0f172a;">Laki-laki</option>
-          <option value="Perempuan" style="color: #0f172a;">Perempuan</option>
+      <!-- Filter Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input id="searchAbsen" type="search" oninput="renderRekapAbsensi()" placeholder="Cari nama jamaah / @ID / keterangan..."
+          class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+        <select id="filterAcaraAbsen" onchange="renderRekapAbsensi()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+          <option value="ALL">Semua Pengajian</option>
+        </select>
+        <select id="filterStatusAbsen" onchange="renderRekapAbsensi()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+          <option value="ALL">Semua Status</option>
+          <option value="Hadir">Hadir</option>
+          <option value="Izin">Izin</option>
+          <option value="Sakit">Sakit</option>
         </select>
       </div>
-      <div>
-        <label for="regTempatLahir" class="block text-sm font-medium text-slate-700 mb-1">Tempat Lahir <span style="color: #ef4444;">*</span></label>
-        <input id="regTempatLahir" type="text" required placeholder="Kota / Kabupaten lahir" class="field-input">
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+              <th class="py-3 px-4 font-semibold">Nama Jamaah</th>
+              <th class="py-3 px-4 font-semibold">ID</th>
+              <th class="py-3 px-4 font-semibold">Pengajian</th>
+              <th class="py-3 px-4 font-semibold">Tanggal</th>
+              <th class="py-3 px-4 font-semibold">Status</th>
+              <th class="py-3 px-4 font-semibold">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="rekapAbsenBody" class="divide-y divide-slate-100 bg-white">
+            <tr><td colspan="6" class="py-6 px-4 text-center text-slate-400">Memuat data absensi...</td></tr>
+          </tbody>
+        </table>
       </div>
+    </section>
+
+    <!-- ==================== TAB 2: JADWAL & PENGUMUMAN ==================== -->
+    <div id="tab-pengumuman" class="hidden space-y-6">
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-4 pb-3 border-b border-slate-100">Buat Pengumuman / Jadwal Pengajian</h2>
+        <form id="pengumumanForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="pJudul" class="block text-xs font-semibold text-slate-600 mb-1">Judul Acara / Pengajian</label>
+            <input id="pJudul" type="text" required placeholder="Misal: Pengajian Rutin Malam Jumat" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div>
+            <label for="pTanggal" class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Acara</label>
+            <input id="pTanggal" type="date" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div>
+            <label for="pWaktu" class="block text-xs font-semibold text-slate-600 mb-1">Waktu</label>
+            <input id="pWaktu" type="text" required placeholder="Misal: 19.30 WIB - Selesai" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div>
+            <label for="pLokasi" class="block text-xs font-semibold text-slate-600 mb-1">Lokasi</label>
+            <input id="pLokasi" type="text" required placeholder="Misal: Masjid Al-Huda" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="pIsi" class="block text-xs font-semibold text-slate-600 mb-1">Isi Pengumuman / Materi</label>
+            <input id="pIsi" type="text" required placeholder="Isi pengumuman / kitab yang dibahas" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
+            <label for="pAktifAbsen" class="inline-flex items-center gap-2 text-sm cursor-pointer">
+              <input id="pAktifAbsen" type="checkbox" checked class="rounded w-4 h-4 accent-emerald-600" />
+              <span class="font-medium text-slate-700">Buka sesi absensi untuk jadwal ini</span>
+            </label>
+            <button id="pengumumanSubmitBtn" type="submit" class="bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition cursor-pointer">
+              Simpan Pengumuman
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Daftar Jadwal &amp; Pengumuman</h2>
+            <p class="text-xs text-slate-500">Buka/tutup sesi absensi atau hapus jadwal lama</p>
+          </div>
+        </div>
+        <div id="adminPengumumanList" class="space-y-3">
+          <p class="text-sm text-slate-400">Memuat daftar pengumuman...</p>
+        </div>
+      </section>
     </div>
 
-    <div>
-      <label for="regTanggalLahir" class="block text-sm font-medium text-slate-700 mb-1">Tanggal Lahir <span style="color: #ef4444;">*</span></label>
-      <input id="regTanggalLahir" type="date" required class="field-input">
-      <p class="text-slate-500" style="font-size: 0.72rem; margin-top: 0.25rem;">
-        Klik ikon kalender untuk memilih tanggal lahir dengan mudah.
-      </p>
-    </div>
-
-    <div class="section-label">3. Wilayah Pengajian</div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div>
-        <label for="regDaerah" class="block text-sm font-medium text-slate-700 mb-1">Daerah <span style="color: #ef4444;">*</span></label>
-        <input id="regDaerah" type="text" required placeholder="Contoh: Gresik Utara" class="field-input">
+    <!-- ==================== TAB 3: DATA JAMAAH ==================== -->
+    <section id="tab-jamaah" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Daftar Jamaah Terdaftar</h2>
+          <p class="text-xs text-slate-500">Seluruh akun jamaah dan pengurus yang terdaftar</p>
+        </div>
+        <button type="button" onclick="downloadJamaahCsv()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          Unduh Data Jamaah CSV
+        </button>
       </div>
-      <div>
-        <label for="regDesa" class="block text-sm font-medium text-slate-700 mb-1">Desa <span style="color: #ef4444;">*</span></label>
-        <input id="regDesa" type="text" required placeholder="Contoh: Desa Utara 2" class="field-input">
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input id="searchJamaah" type="search" oninput="renderJamaah()" placeholder="Cari nama / @ID / wilayah..."
+          class="sm:col-span-2 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        <select id="filterRoleJamaah" onchange="renderJamaah()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+          <option value="ALL">Semua Peran</option>
+          <option value="jamaah">Jamaah Biasa</option>
+          <option value="admin">Admin</option>
+        </select>
       </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+              <th class="py-3 px-4 font-semibold">Nama Lengkap</th>
+              <th class="py-3 px-4 font-semibold">ID</th>
+              <th class="py-3 px-4 font-semibold">Peran</th>
+              <th class="py-3 px-4 font-semibold">Wilayah</th>
+              <th class="py-3 px-4 font-semibold">Kontak</th>
+            </tr>
+          </thead>
+          <tbody id="jamaahTableBody" class="divide-y divide-slate-100 bg-white">
+            <tr><td colspan="5" class="py-6 px-4 text-center text-slate-400">Memuat data jamaah...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PENGURUS & PROFIL ORGANISASI ==================== -->
+    <div id="tab-pengaturan" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-4 pb-3 border-b border-slate-100">Kelola Susunan Pengurus</h2>
+        <form id="pengurusForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-5">
+          <div class="sm:col-span-5">
+            <label for="pgNama" class="block text-xs font-semibold text-slate-600 mb-1">Nama Pengurus</label>
+            <input id="pgNama" type="text" required placeholder="Nama lengkap" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+          <div class="sm:col-span-5">
+            <label for="pgJabatan" class="block text-xs font-semibold text-slate-600 mb-1">Jabatan</label>
+            <input id="pgJabatan" type="text" required placeholder="Ketua, Sekretaris..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="pgUrutan" class="block text-xs font-semibold text-slate-600 mb-1">Urutan</label>
+            <input id="pgUrutan" type="number" value="1" min="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+          <div class="sm:col-span-12 flex justify-end mt-1">
+            <button id="pengurusSubmitBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer">
+              + Tambah Pengurus
+            </button>
+          </div>
+        </form>
+        <ul id="adminPengurusList" class="divide-y divide-slate-100 text-sm">
+          <li class="py-4 text-slate-400 text-center">Memuat pengurus...</li>
+        </ul>
+      </section>
+
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-4 pb-3 border-b border-slate-100">Edit Profil Organisasi</h2>
+        <form id="orgForm" class="space-y-3.5">
+          <div>
+            <label for="orgNama" class="block text-xs font-semibold text-slate-600 mb-1">Nama Organisasi</label>
+            <input id="orgNama" type="text" required placeholder="Nama Organisasi" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div>
+            <label for="orgDesc" class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Singkat</label>
+            <textarea id="orgDesc" rows="2" required placeholder="Deskripsi singkat organisasi" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20"></textarea>
+          </div>
+          <div>
+            <label for="orgVisi" class="block text-xs font-semibold text-slate-600 mb-1">Visi &amp; Misi</label>
+            <input id="orgVisi" type="text" placeholder="Visi & Misi" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div>
+            <label for="orgSekret" class="block text-xs font-semibold text-slate-600 mb-1">Alamat Sekretariat / Masjid</label>
+            <input id="orgSekret" type="text" placeholder="Alamat Sekretariat / Masjid" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div>
+            <label for="orgKontak" class="block text-xs font-semibold text-slate-600 mb-1">Kontak / WA Pengurus</label>
+            <input id="orgKontak" type="text" placeholder="Kontak / WA Pengurus" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <button id="orgSubmitBtn" type="submit" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition cursor-pointer">
+            Update Profil Organisasi
+          </button>
+        </form>
+      </section>
     </div>
-
-    <div>
-      <label for="regKelompok" class="block text-sm font-medium text-slate-700 mb-1">Kelompok <span style="color: #ef4444;">*</span></label>
-      <input id="regKelompok" type="text" required placeholder="Nama kelompok" class="field-input">
-    </div>
-
-    <button type="submit" class="btn-primary mt-2">
-      Daftar &amp; Masuk
-    </button>
-
-    <p class="text-center text-slate-500" style="font-size: 0.78rem; margin-top: 0.65rem;">
-      Sudah punya akun?
-      <button type="button" onclick="switchTab('login')" style="background: transparent; border: 0; padding: 0; color: #047857; font-weight: 600; text-decoration: underline; cursor: pointer;">
-        Masuk di sini
-      </button>
-    </p>
-  </form>
-</div>
+  </main>
 
   <script src="config.js"></script>
   <script>
-    const alertBox = document.getElementById("alertBox");
-   function showAlert(msg, isError = true) {
-  alertBox.textContent = msg;
-  alertBox.className = "mb-4 p-3 rounded-lg text-sm border";
-  alertBox.style.backgroundColor = isError ? "#fee2e2" : "#d1fae5";
-  alertBox.style.color = isError ? "#b91c1c" : "#047857";
-  alertBox.style.borderColor = isError ? "#fecaca" : "#a7f3d0";
-}
+    let allAbsensi = [];
+    let allPengumuman = [];
+    let allProfiles = [];
+    let pendingDelete = null;
+    let toastTimer = null;
 
-    function togglePassword(inputId, btn) {
-  const input = document.getElementById(inputId);
-  const isHidden = input.type === 'password';
-  input.type = isHidden ? 'text' : 'password';
-  btn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
-  btn.innerHTML = isHidden
-    ? '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
-    : '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
-  }
-
-  function checkPasswordStrength(val) {
-  const bar = document.getElementById("pwStrengthBar");
-  const text = document.getElementById("pwStrengthText");
-  if (!val) {
-    bar.style.width = "0%";
-    text.textContent = "Minimal 6 karakter";
-    text.style.color = "#64748b";
-    return;
-  }
-  let score = 0;
-  if (val.length >= 6) score++;
-  if (val.length >= 8 && /[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
-  if (val.length >= 10 && /[^A-Za-z0-9]/.test(val)) score++;
-
-  if (score === 0) {
-    bar.style.width = "30%";
-    bar.style.backgroundColor = "#ef4444";
-    text.textContent = "Terlalu pendek (min. 6 karakter)";
-    text.style.color = "#b91c1c";
-  } else if (score === 1) {
-    bar.style.width = "55%";
-    bar.style.backgroundColor = "#f59e0b";
-    text.textContent = "Kekuatan: Cukup";
-    text.style.color = "#b45309";
-  } else if (score === 2) {
-    bar.style.width = "80%";
-    bar.style.backgroundColor = "#10b981";
-    text.textContent = "Kekuatan: Bagus";
-    text.style.color = "#047857";
-  } else {
-    bar.style.width = "100%";
-    bar.style.backgroundColor = "#059669";
-    text.textContent = "Kekuatan: Sangat Kuat";
-    text.style.color = "#047857";
-  }
-}
-  
-    function switchTab(tab) {
-      alertBox.classList.add("hidden");
-      const isLogin = tab === "login";
-      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
-      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
-      document.getElementById("tabLogin").className = isLogin
-        ? "py-2 rounded-lg text-sm font-semibold bg-white text-emerald-700 shadow"
-        : "py-2 rounded-lg text-sm font-semibold text-slate-600";
-      document.getElementById("tabRegister").className = !isLogin
-        ? "py-2 rounded-lg text-sm font-semibold bg-white text-emerald-700 shadow"
-        : "py-2 rounded-lg text-sm font-semibold text-slate-600";
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    async function redirectByRole(userId) {
-      const { data, error } = await supabaseClient
+    function formatTanggal(dateStr) {
+      if (!dateStr) return "-";
+      const parsed = new Date(`${dateStr}T00:00:00`);
+      if (Number.isNaN(parsed.getTime())) return escapeHtml(dateStr);
+      return parsed.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function getStatusBadge(status) {
+      if (status === "Hadir") return "bg-emerald-100 text-emerald-800 border border-emerald-200";
+      if (status === "Izin") return "bg-amber-100 text-amber-800 border border-amber-200";
+      if (status === "Sakit") return "bg-rose-100 text-rose-800 border border-rose-200";
+      return "bg-slate-100 text-slate-700 border border-slate-200";
+    }
+
+    function getInitials(name) {
+      if (!name) return "P";
+      return name.trim().split(/\s+/).slice(0, 2).map((n) => n[0]?.toUpperCase() || "").join("");
+    }
+
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.className = `fixed top-4 right-4 z-50 max-w-sm w-[calc(100%-2rem)] sm:w-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5 ${
+        isErr ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-emerald-50 text-emerald-800 border-emerald-200"
+      }`;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 4000);
+    }
+
+    function showAdminAlert(msg, isErr = false) {
+      const box = document.getElementById("adminAlert");
+      box.textContent = msg;
+      box.className = `p-3.5 rounded-xl text-sm border ${
+        isErr ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"
+      }`;
+      box.classList.remove("hidden");
+      showToast(msg, isErr);
+    }
+
+    function switchAdminTab(tabName) {
+      const tabs = ["rekap", "pengumuman", "jamaah", "pengaturan"];
+      tabs.forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".admin-tab").forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? "admin-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-amber-400 text-slate-900 shadow-sm transition cursor-pointer"
+          : "admin-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-white/10 transition cursor-pointer";
+      });
+    }
+
+    function openLogoutModal() {
+      document.getElementById("logoutModal").classList.remove("hidden");
+    }
+
+    function closeLogoutModal() {
+      document.getElementById("logoutModal").classList.add("hidden");
+    }
+
+    async function confirmLogout() {
+      await supabaseClient.auth.signOut();
+      window.location.href = "index.html";
+    }
+
+    function openDeleteModal(table, id, label) {
+      pendingDelete = { table, id };
+      document.getElementById("deleteModalDesc").textContent = `Yakin ingin menghapus "${label}"? Tindakan ini tidak bisa dibatalkan.`;
+      document.getElementById("deleteModal").classList.remove("hidden");
+    }
+
+    function closeDeleteModal() {
+      pendingDelete = null;
+      document.getElementById("deleteModal").classList.add("hidden");
+    }
+
+    async function executeDelete() {
+      if (!pendingDelete) return;
+      const btn = document.getElementById("confirmDeleteBtn");
+      btn.disabled = true;
+      btn.textContent = "Menghapus...";
+
+      const { error } = await supabaseClient
+        .from(pendingDelete.table)
+        .delete()
+        .eq("id", pendingDelete.id);
+
+      btn.disabled = false;
+      btn.textContent = "Ya, Hapus";
+      const deletedTable = pendingDelete.table;
+      closeDeleteModal();
+
+      if (error) {
+        showAdminAlert("Gagal menghapus data: " + error.message, true);
+        return;
+      }
+
+      showAdminAlert(deletedTable === "pengumuman" ? "Pengumuman berhasil dihapus." : "Pengurus berhasil dihapus.");
+      await checkAdminAndLoad();
+    }
+
+    async function toggleAktifAbsen(id, currentStatus) {
+      const { error } = await supabaseClient
+        .from("pengumuman")
+        .update({ is_aktif_absen: !currentStatus })
+        .eq("id", id);
+
+      if (error) {
+        showAdminAlert("Gagal mengubah status absensi: " + error.message, true);
+        return;
+      }
+      showAdminAlert(!currentStatus ? "Sesi absensi dibuka!" : "Sesi absensi ditutup.");
+      await checkAdminAndLoad();
+    }
+
+    function renderRekapAbsensi() {
+      const keyword = document.getElementById("searchAbsen").value.trim().toLowerCase();
+      const acaraId = document.getElementById("filterAcaraAbsen").value;
+      const status = document.getElementById("filterStatusAbsen").value;
+      const rBody = document.getElementById("rekapAbsenBody");
+
+      const filtered = allAbsensi.filter((a) => {
+        const matchStatus = status === "ALL" || a.status === status;
+        const matchAcara = acaraId === "ALL" || String(a.pengumuman_id || a.pengumuman?.id || "") === acaraId;
+        const nama = (a.profiles?.nama_lengkap || "").toLowerCase();
+        const uname = (a.profiles?.username || "").toLowerCase();
+        const ket = (a.keterangan || "").toLowerCase();
+        const judul = (a.pengumuman?.judul || "").toLowerCase();
+        const matchKeyword = !keyword || nama.includes(keyword) || uname.includes(keyword) || ket.includes(keyword) || judul.includes(keyword);
+        return matchStatus && matchAcara && matchKeyword;
+      });
+
+      rBody.innerHTML = "";
+      if (filtered.length === 0) {
+        rBody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500">Belum ada data absensi yang sesuai.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((a) => {
+        rBody.innerHTML += `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(a.profiles?.nama_lengkap || "-")}</td>
+            <td class="py-3 px-4 text-slate-500">@${escapeHtml(a.profiles?.username || "-")}</td>
+            <td class="py-3 px-4 font-medium text-slate-800">${escapeHtml(a.pengumuman?.judul || "-")}</td>
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formatTanggal(a.pengumuman?.tanggal_acara)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusBadge(a.status)}">
+                ${escapeHtml(a.status)}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(a.keterangan || "-")}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderAdminPengumuman() {
+      const listEl = document.getElementById("adminPengumumanList");
+      listEl.innerHTML = "";
+      if (allPengumuman.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">Belum ada jadwal atau pengumuman.</p>`;
+        return;
+      }
+
+      allPengumuman.forEach((item) => {
+        const isAktif = Boolean(item.is_aktif_absen);
+        listEl.innerHTML += `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-bold text-slate-900">${escapeHtml(item.judul)}</h3>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${isAktif ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}">
+                  ${isAktif ? "Absen Dibuka" : "Absen Ditutup"}
+                </span>
+              </div>
+              <p class="text-xs text-slate-600">${formatTanggal(item.tanggal_acara)} • ${escapeHtml(item.waktu_acara)} • ${escapeHtml(item.lokasi)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(item.isi)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="toggleAktifAbsen(${Number(item.id)}, ${isAktif})" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                isAktif
+                  ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                  : "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+              }">
+                ${isAktif ? "Tutup Absen" : "Buka Absen"}
+              </button>
+              <button type="button" onclick="openDeleteModal('pengumuman', ${Number(item.id)}, '${escapeHtml(item.judul).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition cursor-pointer">
+                Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function renderJamaah() {
+      const keyword = document.getElementById("searchJamaah").value.trim().toLowerCase();
+      const roleFilter = document.getElementById("filterRoleJamaah").value;
+      const body = document.getElementById("jamaahTableBody");
+
+      const filtered = allProfiles.filter((u) => {
+        const userRole = u.role || "jamaah";
+        const matchRole = roleFilter === "ALL" || (roleFilter === "admin" ? userRole === "admin" : userRole !== "admin");
+        const wilayah = [u.daerah, u.desa, u.kelompok].filter(Boolean).join(" ").toLowerCase();
+        const matchSearch = !keyword ||
+          (u.nama_lengkap || "").toLowerCase().includes(keyword) ||
+          (u.username || "").toLowerCase().includes(keyword) ||
+          wilayah.includes(keyword);
+        return matchRole && matchSearch;
+      });
+
+      body.innerHTML = "";
+      if (filtered.length === 0) {
+        body.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-slate-500">Tidak ada data jamaah yang cocok.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((u) => {
+        const isAdmin = u.role === "admin";
+        const wilayah = [u.kelompok, u.desa, u.daerah].filter(Boolean).join(", ") || "-";
+        const kontak = u.no_hp || u.hp || "-";
+        body.innerHTML += `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(u.nama_lengkap || "-")}</td>
+            <td class="py-3 px-4 text-slate-500">@${escapeHtml(u.username || "-")}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${isAdmin ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}">
+                ${isAdmin ? "Admin" : "Jamaah"}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(wilayah)}</td>
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(kontak)}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function downloadCsvFile(filename, headers, rows) {
+      const csvEscape = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const content = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.map(csvEscape).join(","))].join("\n");
+      const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Laporan CSV berhasil diunduh.");
+    }
+
+    function downloadAbsensiCsv() {
+      if (!allAbsensi.length) return showToast("Belum ada data absensi untuk diunduh.", true);
+      const headers = ["Nama Jamaah", "ID", "Pengajian", "Tanggal", "Status", "Keterangan"];
+      const rows = allAbsensi.map((a) => [
+        a.profiles?.nama_lengkap || "-",
+        `@${a.profiles?.username || "-"}`,
+        a.pengumuman?.judul || "-",
+        a.pengumuman?.tanggal_acara || "-",
+        a.status,
+        a.keterangan || "-"
+      ]);
+      downloadCsvFile("rekap-absensi-jamaah.csv", headers, rows);
+    }
+
+    function downloadJamaahCsv() {
+      if (!allProfiles.length) return showToast("Belum ada data jamaah untuk diunduh.", true);
+      const headers = ["Nama Lengkap", "ID", "Peran", "Daerah", "Desa", "Kelompok", "No HP"];
+      const rows = allProfiles.map((u) => [
+        u.nama_lengkap || "-",
+        `@${u.username || "-"}`,
+        u.role || "jamaah",
+        u.daerah || "-",
+        u.desa || "-",
+        u.kelompok || "-",
+        u.no_hp || u.hp || "-"
+      ]);
+      downloadCsvFile("data-jamaah.csv", headers, rows);
+    }
+
+    async function checkAdminAndLoad() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session?.user) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      const { data: profile } = await supabaseClient
         .from("profiles")
         .select("role")
-        .eq("id", userId)
-        .single();
+        .eq("id", session.user.id)
+        .maybeSingle();
 
-      if (error || !data) {
+      if (!profile || profile.role !== "admin") {
         window.location.href = "dashboard.html";
         return;
       }
-      window.location.href = data.role === "admin" ? "admin.html" : "dashboard.html";
+
+      // 1. Load Profil Organisasi
+      const { data: org } = await supabaseClient.from("profil_organisasi").select("*").eq("id", 1).maybeSingle();
+      if (org) {
+        document.getElementById("orgNama").value = org.nama_organisasi || "";
+        document.getElementById("orgDesc").value = org.deskripsi || "";
+        document.getElementById("orgVisi").value = org.visi_misi || "";
+        document.getElementById("orgSekret").value = org.sekretariat || "";
+        document.getElementById("orgKontak").value = org.kontak || "";
+      }
+
+      // 2. Load Pengurus
+      const { data: pengurus } = await supabaseClient.from("pengurus").select("*").order("urutan");
+      const pArr = pengurus || [];
+      document.getElementById("statTotalPengurus").textContent = pArr.length;
+      const pList = document.getElementById("adminPengurusList");
+      pList.innerHTML = "";
+      if (pArr.length === 0) {
+        pList.innerHTML = `<li class="py-4 text-slate-500 text-center">Belum ada pengurus yang ditambahkan.</li>`;
+      } else {
+        pArr.forEach((p) => {
+          pList.innerHTML += `
+            <li class="py-2.5 flex justify-between items-center gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0">
+                  ${escapeHtml(getInitials(p.nama))}
+                </span>
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-900 truncate">${escapeHtml(p.nama)}</p>
+                  <p class="text-xs text-slate-500">${escapeHtml(p.jabatan)} • Urutan ${Number(p.urutan || 1)}</p>
+                </div>
+              </div>
+              <button type="button" onclick="openDeleteModal('pengurus', ${Number(p.id)}, '${escapeHtml(p.nama).replace(/'/g, "\\'")}')" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer shrink-0">
+                Hapus
+              </button>
+            </li>
+          `;
+        });
+      }
+
+      // 3. Load Pengumuman
+      const { data: pengumuman } = await supabaseClient.from("pengumuman").select("*").order("tanggal_acara", { ascending: false });
+      allPengumuman = pengumuman || [];
+      const activeCount = allPengumuman.filter((item) => item.is_aktif_absen).length;
+      document.getElementById("statAcaraAktif").textContent = activeCount;
+      document.getElementById("statTotalAcara").textContent = `dari ${allPengumuman.length} acara`;
+
+      const acaraSelect = document.getElementById("filterAcaraAbsen");
+      const prevSelectedAcara = acaraSelect.value;
+      acaraSelect.innerHTML = `<option value="ALL">Semua Pengajian</option>`;
+      allPengumuman.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = String(item.id);
+        opt.textContent = `${item.judul} (${formatTanggal(item.tanggal_acara)})`;
+        acaraSelect.appendChild(opt);
+      });
+      if (prevSelectedAcara) acaraSelect.value = prevSelectedAcara;
+      renderAdminPengumuman();
+
+      // 4. Load Data Jamaah
+      const { data: profiles } = await supabaseClient.from("profiles").select("*").order("nama_lengkap", { ascending: true });
+      allProfiles = profiles || [];
+      document.getElementById("statTotalJamaah").textContent = allProfiles.length;
+      renderJamaah();
+
+      // 5. Load Rekap Absensi
+      const { data: absensi } = await supabaseClient
+        .from("absensi")
+        .select("pengumuman_id, status, keterangan, profiles(nama_lengkap, username), pengumuman(id, judul, tanggal_acara)")
+        .order("waktu_absen", { ascending: false });
+
+      allAbsensi = absensi || [];
+      const hadirCount = allAbsensi.filter((a) => a.status === "Hadir").length;
+      document.getElementById("statTotalAbsen").textContent = allAbsensi.length;
+      document.getElementById("statHadirDetail").textContent = `${hadirCount} hadir`;
+      renderRekapAbsensi();
     }
 
-    // Cek jika sudah login
-    (async () => {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session?.user) {
-        await redirectByRole(session.user.id);
-      }
-    })();
-
-    // Proses Login
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    document.getElementById("pengumumanForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const userIdInput = document.getElementById("loginId").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const email = idToEmail(userIdInput);
+      const btn = document.getElementById("pengumumanSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
 
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        showAlert("ID atau password salah. Pastikan akun sudah terdaftar.");
-        return;
-      }
-      await redirectByRole(data.user.id);
+      const { error } = await supabaseClient.from("pengumuman").insert({
+        judul: document.getElementById("pJudul").value.trim(),
+        tanggal_acara: document.getElementById("pTanggal").value,
+        waktu_acara: document.getElementById("pWaktu").value.trim(),
+        lokasi: document.getElementById("pLokasi").value.trim(),
+        isi: document.getElementById("pIsi").value.trim(),
+        is_aktif_absen: document.getElementById("pAktifAbsen").checked
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Simpan Pengumuman";
+
+      if (error) return showAdminAlert("Gagal simpan pengumuman: " + error.message, true);
+      e.target.reset();
+      document.getElementById("pAktifAbsen").checked = true;
+      showAdminAlert("Pengumuman / jadwal pengajian berhasil dipublikasikan!");
+      await checkAdminAndLoad();
     });
 
-    // Proses Daftar
-    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+    document.getElementById("pengurusForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const username = document.getElementById("regId").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
-      const password = document.getElementById("regPassword").value;
-      const nama_lengkap = document.getElementById("regNama").value.trim();
-      const no_hp = document.getElementById("regHp").value.trim();
-      const jenis_kelamin = document.getElementById("regGender").value;
-      const tempat_lahir = document.getElementById("regTempatLahir").value.trim();
-      const tanggal_lahir = document.getElementById("regTanggalLahir").value;
-      const daerah = document.getElementById("regDaerah").value.trim();
-      const desa = document.getElementById("regDesa").value.trim();
-      const kelompok = document.getElementById("regKelompok").value.trim();
+      const btn = document.getElementById("pengurusSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Menambahkan...";
 
-      if (username.length < 3) {
-        showAlert("ID pengguna minimal 3 karakter huruf/angka.");
-        return;
-      }
+      const { error } = await supabaseClient.from("pengurus").insert({
+        nama: document.getElementById("pgNama").value.trim(),
+        jabatan: document.getElementById("pgJabatan").value.trim(),
+        urutan: Number(document.getElementById("pgUrutan").value) || 1
+      });
 
-      const email = idToEmail(username);
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      btn.disabled = false;
+      btn.textContent = "+ Tambah Pengurus";
 
-      if (error) {
-        showAlert("Gagal mendaftar: " + error.message);
-        return;
-      }
-
-      if (data.user) {
-        const { error: profError } = await supabaseClient.from("profiles").insert({
-          id: data.user.id,
-          username,
-          nama_lengkap,
-          no_hp,
-          jenis_kelamin,
-          tempat_lahir,
-          tanggal_lahir,
-          daerah,
-          desa,
-          kelompok,
-          role: "jamaah"
-        });
-
-        if (profError) {
-          showAlert("Akun auth dibuat, namun gagal menyimpan profil: " + profError.message);
-          return;
-        }
-
-        showAlert("Pendaftaran berhasil! Mengalihkan ke dashboard...", false);
-        setTimeout(() => {
-          window.location.href = "dashboard.html";
-        }, 900);
-      }
+      if (error) return showAdminAlert("Gagal tambah pengurus: " + error.message, true);
+      e.target.reset();
+      showAdminAlert("Susunan pengurus ditambahkan!");
+      await checkAdminAndLoad();
     });
+
+    document.getElementById("orgForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("orgSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      const { error } = await supabaseClient.from("profil_organisasi").upsert({
+        id: 1,
+        nama_organisasi: document.getElementById("orgNama").value.trim(),
+        deskripsi: document.getElementById("orgDesc").value.trim(),
+        visi_misi: document.getElementById("orgVisi").value.trim(),
+        sekretariat: document.getElementById("orgSekret").value.trim(),
+        kontak: document.getElementById("orgKontak").value.trim()
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Update Profil Organisasi";
+
+      if (error) return showAdminAlert("Gagal update profil organisasi: " + error.message, true);
+      showAdminAlert("Profil organisasi berhasil diperbarui!");
+    });
+
+    checkAdminAndLoad();
   </script>
 </body>
 </html>
