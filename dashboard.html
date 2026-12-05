@@ -96,21 +96,26 @@
 
       <!-- Hero Banner & Highlight Acara -->
       <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
-          <div>
-            <p id="todayDateLabel" class="text-xs font-medium text-emerald-200 uppercase tracking-wider"></p>
-            <h2 id="heroGreeting" class="text-xl sm:text-2xl font-bold mt-1">Assalamu'alaikum, Jamaah</h2>
-            <p class="text-xs sm:text-sm text-emerald-100/90 mt-1.5 max-w-xl">
-              Pantau jadwal pengajian, catat kehadiran secara tepat waktu, dan cek riwayat absensi kamu di satu tempat.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-white/15">
-            <div class="flex items-center justify-between text-xs mb-1.5">
-              <span class="text-emerald-100 font-medium">Tingkat Kehadiran Saya</span>
-              <span id="attendanceRateText" class="font-bold text-white">0%</span>
+                <div class="lg:col-span-2 relative overflow-hidden bg-emerald-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm">
+          <img src="masjid.jpg" alt="Suasana Pengajian" class="absolute inset-0 w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-emerald-900/80 to-emerald-900/45"></div>
+
+          <div class="relative z-10 flex flex-col justify-between h-full">
+            <div>
+              <p id="todayDateLabel" class="text-xs font-medium text-emerald-200 uppercase tracking-wider"></p>
+              <h2 id="heroGreeting" class="text-xl sm:text-2xl font-bold mt-1">Assalamu'alaikum, Jamaah</h2>
+              <p class="text-xs sm:text-sm text-emerald-100/90 mt-1.5 max-w-xl">
+                Pantau jadwal pengajian, catat kehadiran secara tepat waktu, dan cek riwayat absensi kamu di satu tempat.
+              </p>
             </div>
-            <div class="w-full h-2 rounded-full bg-white/20 overflow-hidden">
-              <div id="attendanceRateBar" class="h-full bg-amber-300 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            <div class="mt-5 pt-4 border-t border-white/20">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="text-emerald-100 font-medium">Tingkat Kehadiran Saya</span>
+                <span id="attendanceRateText" class="font-bold text-white">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-white/25 overflow-hidden">
+                <div id="attendanceRateBar" class="h-full bg-amber-300 rounded-full transition-all duration-500" style="width: 0%;"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -301,6 +306,10 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
           </div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">Profil Organisasi</h2>
+        </div>
+          <div class="relative h-36 rounded-xl overflow-hidden mb-4 border border-slate-200">
+          <img src="masjid.jpg" alt="Masjid Pengajian" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
         </div>
         <div id="profilOrgBox" class="space-y-3 text-sm text-slate-700">
           <p class="text-slate-400">Memuat profil organisasi...</p>
@@ -639,10 +648,14 @@
         .eq("id", currentUser.id)
         .maybeSingle();
 
-      currentProfile = profile;
+           currentProfile = profile;
       if (profile) {
-        document.getElementById("userGreeting").textContent = `${profile.nama_lengkap} (@${profile.username})`;
-        document.getElementById("heroGreeting").textContent = `${getTimeGreeting()}, ${profile.nama_lengkap}`;
+        const namaUser = profile.nama_lengkap || profile.nama || profile.full_name || "Jamaah";
+        document.getElementById("userGreeting").textContent = profile.username
+          ? `${namaUser} (@${profile.username})`
+          : namaUser;
+        document.getElementById("heroGreeting").textContent = `${getTimeGreeting()}, ${namaUser}`;
+
         const isAdmin = profile.role === "admin";
         document.getElementById("statRole").textContent = isAdmin ? "Admin Pengurus" : "Jamaah";
         if (isAdmin) {
