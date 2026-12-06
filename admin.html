@@ -222,13 +222,11 @@
             </select>
           </div>
 
-          <!-- Input Pilih Hari / Minggu -->
           <div id="wrapFilterTanggal" class="hidden">
             <label id="labelFilterTanggal" for="filterTanggalInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Tanggal</label>
             <input id="filterTanggalInput" type="date" onchange="renderRekapAbsensi()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
           </div>
 
-          <!-- Input Pilih Bulan -->
           <div id="wrapFilterBulan" class="hidden">
             <label for="filterBulanSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Bulan</label>
             <select id="filterBulanSelect" onchange="renderRekapAbsensi()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
@@ -247,7 +245,6 @@
             </select>
           </div>
 
-          <!-- Input Pilih Tahun -->
           <div id="wrapFilterTahun" class="hidden">
             <label for="filterTahunInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Tahun</label>
             <input id="filterTahunInput" type="number" min="2020" max="2099" onchange="renderRekapAbsensi()" oninput="renderRekapAbsensi()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
@@ -268,7 +265,6 @@
           </select>
         </div>
 
-        <!-- Ringkasan Hasil Filter -->
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
           <p id="periodeLabelInfo" class="font-semibold text-emerald-800">Menampilkan semua periode</p>
           <p id="rekapSummaryText">0 data (0 Hadir • 0 Izin • 0 Sakit)</p>
@@ -908,7 +904,6 @@
       const sakit = filtered.filter((a) => a.status === "Sakit").length;
       const cetakTgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-      // Header Emerald
       doc.setFillColor(4, 120, 87);
       doc.rect(0, 0, 210, 28, "F");
       doc.setTextColor(255, 255, 255);
@@ -921,7 +916,6 @@
       doc.setFontSize(8.5);
       doc.text(`Dicetak: ${cetakTgl}`, 196, 19, { align: "right" });
 
-      // Info Periode & Ringkasan
       doc.setTextColor(15, 23, 42);
       doc.setFontSize(9.5);
       doc.text(`Periode   : ${periodeMeta.label}`, 14, 36);
