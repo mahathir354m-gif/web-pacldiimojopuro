@@ -10,6 +10,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <style>
     body {
       font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
@@ -21,6 +24,34 @@
   <!-- Toast Notification -->
   <div id="toastBox" class="fixed top-4 right-4 z-50 hidden max-w-sm w-[calc(100%-2rem)] sm:w-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5"></div>
 
+  <!-- Modal QR Code Absensi -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center">
+      <div class="flex items-center justify-between mb-3">
+        <span id="qrModalBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+          QR Absensi Acara
+        </span>
+        <button type="button" onclick="closeQrModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+      <h3 id="qrModalTitle" class="text-lg font-bold text-slate-900">Judul Acara</h3>
+      <p id="qrModalMeta" class="text-xs text-slate-500 mt-1 mb-4">Tanggal • Waktu • Lokasi</p>
+
+      <div class="inline-flex p-4 bg-white rounded-2xl border-2 border-emerald-200 shadow-inner mb-3">
+        <div id="qrCodeBox"></div>
+      </div>
+      <p id="qrCodeText" class="text-[11px] font-mono text-slate-400 mb-4"></p>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="downloadQrImage()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold py-2.5 px-3 rounded-xl transition cursor-pointer">
+          Unduh QR (PNG)
+        </button>
+        <button type="button" onclick="printQrPoster()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold py-2.5 px-3 rounded-xl transition cursor-pointer">
+          Cetak Poster QR
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Konfirmasi Hapus -->
   <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
@@ -30,12 +61,8 @@
       <h3 class="text-base font-bold text-slate-900">Konfirmasi Hapus</h3>
       <p id="deleteModalDesc" class="text-sm text-slate-500 mt-1">Data yang dihapus tidak dapat dikembalikan.</p>
       <div class="flex justify-end gap-2 mt-5">
-        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
-          Batal
-        </button>
-        <button id="confirmDeleteBtn" type="button" onclick="executeDelete()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
-          Ya, Hapus
-        </button>
+        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">Batal</button>
+        <button id="confirmDeleteBtn" type="button" onclick="executeDelete()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">Ya, Hapus</button>
       </div>
     </div>
   </div>
@@ -46,12 +73,8 @@
       <h3 class="text-base font-bold text-slate-900">Keluar dari Panel Admin?</h3>
       <p class="text-sm text-slate-500 mt-1">Kamu perlu login kembali untuk mengakses halaman pengurus.</p>
       <div class="flex justify-end gap-2 mt-5">
-        <button type="button" onclick="closeLogoutModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
-          Batal
-        </button>
-        <button type="button" onclick="confirmLogout()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
-          Ya, Keluar
-        </button>
+        <button type="button" onclick="closeLogoutModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">Batal</button>
+        <button type="button" onclick="confirmLogout()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">Ya, Keluar</button>
       </div>
     </div>
   </div>
@@ -65,13 +88,12 @@
         </div>
         <div>
           <h1 class="font-bold text-base sm:text-lg text-amber-400 leading-tight">Panel Admin Pengajian</h1>
-          <p class="text-xs text-slate-300 mt-0.5">Kelola jadwal, rekap absensi, jamaah, pengurus &amp; organisasi</p>
+          <p class="text-xs text-slate-300 mt-0.5">Kelola jadwal, QR absensi, rekap PDF, jamaah &amp; pengurus</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
         <a href="dashboard.html" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           Tampilan Jamaah
         </a>
         <button type="button" onclick="openLogoutModal()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
@@ -84,10 +106,10 @@
     <div class="bg-slate-950/50 border-t border-slate-800">
       <div class="max-w-6xl mx-auto px-4 flex items-center gap-1 overflow-x-auto py-2">
         <button type="button" data-tab="rekap" onclick="switchAdminTab('rekap')" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-amber-400 text-slate-900 shadow-sm transition cursor-pointer">
-          Rekap Absensi
+          Rekap Absensi &amp; PDF
         </button>
         <button type="button" data-tab="pengumuman" onclick="switchAdminTab('pengumuman')" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-white/10 transition cursor-pointer">
-          Jadwal &amp; Pengumuman
+          Jadwal &amp; QR Absen
         </button>
         <button type="button" data-tab="jamaah" onclick="switchAdminTab('jamaah')" class="admin-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-white/10 transition cursor-pointer">
           Data Jamaah
@@ -102,9 +124,6 @@
   <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
     <div id="adminAlert" class="hidden p-3.5 rounded-xl text-sm border"></div>
 
-    <div id="adminAlert" class="hidden p-3.5 rounded-xl text-sm border"></div>
-
-    <!-- TAMBAHKAN BLOK INI -->
     <!-- Banner Sambutan Admin -->
     <section class="relative overflow-hidden rounded-2xl bg-slate-900 text-white p-5 sm:p-6 shadow-sm border border-slate-800">
       <img src="masjid.jpg" alt="Masjid Organisasi" class="absolute inset-0 w-full h-full object-cover opacity-40" />
@@ -114,11 +133,11 @@
           <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-400/15 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
             Ruang Pengurus
           </span>
-          <h2 class="text-lg sm:text-xl font-bold mt-2">Kelola Pengajian &amp; Data Jamaah</h2>
-          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Publikasikan jadwal baru, pantau kehadiran, dan unduh laporan kapan saja.</p>
+          <h2 class="text-lg sm:text-xl font-bold mt-2">Kelola Pengajian, QR Code &amp; Rekap PDF</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Rekap absensi harian, mingguan, bulanan, hingga tahunan siap diunduh dalam format PDF.</p>
         </div>
         <button type="button" onclick="switchAdminTab('pengumuman')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0">
-          + Buat Jadwal Baru
+          + Buat Jadwal &amp; QR Baru
         </button>
       </div>
     </section>
@@ -168,37 +187,92 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 1: REKAP ABSENSI ==================== -->
+    <!-- ==================== TAB 1: REKAP ABSENSI & PDF ==================== -->
     <section id="tab-rekap" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">Rekap Absensi Jamaah</h2>
-          <p class="text-xs text-slate-500">Pantau kehadiran jamaah per pengajian dan ekspor laporan</p>
+          <p class="text-xs text-slate-500">Filter per hari, minggu, bulan, atau tahun lalu unduh laporan PDF / CSV</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="checkAdminAndLoad()" class="inline-flex items-center gap-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
             Muat Ulang
           </button>
-          <button type="button" onclick="downloadAbsensiCsv()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-            Unduh Laporan CSV
+          <button type="button" onclick="downloadAbsensiCsv()" class="inline-flex items-center gap-1.5 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
+            Unduh CSV
+          </button>
+          <button type="button" onclick="downloadAbsensiPdf()" class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" x2="12" y1="18" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+            Unduh Rekap PDF
           </button>
         </div>
       </div>
 
-      <!-- Filter Bar -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <input id="searchAbsen" type="search" oninput="renderRekapAbsensi()" placeholder="Cari nama jamaah / @ID / keterangan..."
-          class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
-        <select id="filterAcaraAbsen" onchange="renderRekapAbsensi()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-          <option value="ALL">Semua Pengajian</option>
-        </select>
-        <select id="filterStatusAbsen" onchange="renderRekapAbsensi()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
-          <option value="ALL">Semua Status</option>
-          <option value="Hadir">Hadir</option>
-          <option value="Izin">Izin</option>
-          <option value="Sakit">Sakit</option>
-        </select>
+      <!-- Filter Periode (Hari / Minggu / Bulan / Tahun) -->
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="filterPeriodeAbsen" class="block text-[11px] font-semibold text-slate-600 mb-1">Periode Rekap</label>
+            <select id="filterPeriodeAbsen" onchange="onPeriodeChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+              <option value="ALL">Semua Waktu</option>
+              <option value="HARI">Per Hari</option>
+              <option value="MINGGU">Per Minggu</option>
+              <option value="BULAN">Per Bulan</option>
+              <option value="TAHUN">Per Tahun</option>
+            </select>
+          </div>
+
+          <!-- Input Pilih Hari / Minggu -->
+          <div id="wrapFilterTanggal" class="hidden">
+            <label id="labelFilterTanggal" for="filterTanggalInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Tanggal</label>
+            <input id="filterTanggalInput" type="date" onchange="renderRekapAbsensi()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+
+          <!-- Input Pilih Bulan -->
+          <div id="wrapFilterBulan" class="hidden">
+            <label for="filterBulanSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Bulan</label>
+            <select id="filterBulanSelect" onchange="renderRekapAbsensi()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Maret</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Juni</option>
+              <option value="07">Juli</option>
+              <option value="08">Agustus</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+
+          <!-- Input Pilih Tahun -->
+          <div id="wrapFilterTahun" class="hidden">
+            <label for="filterTahunInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Tahun</label>
+            <input id="filterTahunInput" type="number" min="2020" max="2099" onchange="renderRekapAbsensi()" oninput="renderRekapAbsensi()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="searchAbsen" type="search" oninput="renderRekapAbsensi()" placeholder="Cari nama jamaah / @ID / alasan..."
+            class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+          <select id="filterAcaraAbsen" onchange="renderRekapAbsensi()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="ALL">Semua Pengajian</option>
+          </select>
+          <select id="filterStatusAbsen" onchange="renderRekapAbsensi()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="ALL">Semua Status</option>
+            <option value="Hadir">Hadir</option>
+            <option value="Izin">Izin</option>
+            <option value="Sakit">Sakit</option>
+          </select>
+        </div>
+
+        <!-- Ringkasan Hasil Filter -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
+          <p id="periodeLabelInfo" class="font-semibold text-emerald-800">Menampilkan semua periode</p>
+          <p id="rekapSummaryText">0 data (0 Hadir • 0 Izin • 0 Sakit)</p>
+        </div>
       </div>
 
       <div class="overflow-x-auto rounded-xl border border-slate-200">
@@ -210,7 +284,7 @@
               <th class="py-3 px-4 font-semibold">Pengajian</th>
               <th class="py-3 px-4 font-semibold">Tanggal</th>
               <th class="py-3 px-4 font-semibold">Status</th>
-              <th class="py-3 px-4 font-semibold">Keterangan</th>
+              <th class="py-3 px-4 font-semibold">Keterangan / Alasan</th>
             </tr>
           </thead>
           <tbody id="rekapAbsenBody" class="divide-y divide-slate-100 bg-white">
@@ -220,7 +294,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: JADWAL & PENGUMUMAN ==================== -->
+    <!-- ==================== TAB 2: JADWAL, PENGUMUMAN & QR CODE ==================== -->
     <div id="tab-pengumuman" class="hidden space-y-6">
       <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
         <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-4 pb-3 border-b border-slate-100">Buat Pengumuman / Jadwal Pengajian</h2>
@@ -248,10 +322,10 @@
           <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
             <label for="pAktifAbsen" class="inline-flex items-center gap-2 text-sm cursor-pointer">
               <input id="pAktifAbsen" type="checkbox" checked class="rounded w-4 h-4 accent-emerald-600" />
-              <span class="font-medium text-slate-700">Buka sesi absensi untuk jadwal ini</span>
+              <span class="font-medium text-slate-700">Buka sesi absensi &amp; aktifkan QR untuk jadwal ini</span>
             </label>
             <button id="pengumumanSubmitBtn" type="submit" class="bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition cursor-pointer">
-              Simpan Pengumuman
+              Simpan &amp; Buat QR
             </button>
           </div>
         </form>
@@ -260,8 +334,8 @@
       <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Daftar Jadwal &amp; Pengumuman</h2>
-            <p class="text-xs text-slate-500">Buka/tutup sesi absensi atau hapus jadwal lama</p>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Daftar Jadwal &amp; QR Code Absensi</h2>
+            <p class="text-xs text-slate-500">Klik "Lihat QR Absen" pada setiap acara untuk ditampilkan atau dicetak</p>
           </div>
         </div>
         <div id="adminPengumumanList" class="space-y-3">
@@ -278,7 +352,6 @@
           <p class="text-xs text-slate-500">Seluruh akun jamaah dan pengurus yang terdaftar</p>
         </div>
         <button type="button" onclick="downloadJamaahCsv()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
           Unduh Data Jamaah CSV
         </button>
       </div>
@@ -315,25 +388,39 @@
     <div id="tab-pengaturan" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
       <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
         <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-4 pb-3 border-b border-slate-100">Kelola Susunan Pengurus</h2>
-        <form id="pengurusForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-5">
-          <div class="sm:col-span-5">
-            <label for="pgNama" class="block text-xs font-semibold text-slate-600 mb-1">Nama Pengurus</label>
-            <input id="pgNama" type="text" required placeholder="Nama lengkap" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        <form id="pengurusForm" class="space-y-3 mb-5">
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <img id="pgFotoPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23d1fae5'/%3E%3Ccircle cx='40' cy='31' r='13' fill='%23047857'/%3E%3Cpath d='M18 68c0-12 10-20 22-20s22 8 22 20' fill='%23047857'/%3E%3C/svg%3E"
+              alt="Preview Foto" class="w-14 h-14 rounded-full object-cover border-2 border-emerald-200 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <label for="pgFoto" class="block text-xs font-semibold text-slate-700 mb-1">Foto Pengurus</label>
+              <input id="pgFoto" type="file" accept="image/*" onchange="handlePgFotoChange(this)"
+                class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer" />
+            </div>
           </div>
-          <div class="sm:col-span-5">
-            <label for="pgJabatan" class="block text-xs font-semibold text-slate-600 mb-1">Jabatan</label>
-            <input id="pgJabatan" type="text" required placeholder="Ketua, Sekretaris..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-5">
+              <label for="pgNama" class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+              <input id="pgNama" type="text" required placeholder="Nama lengkap pengurus" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            </div>
+            <div class="sm:col-span-5">
+              <label for="pgJabatan" class="block text-xs font-semibold text-slate-600 mb-1">Dapukan</label>
+              <input id="pgJabatan" type="text" required placeholder="Contoh: Ketua, Sekretaris..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="pgUrutan" class="block text-xs font-semibold text-slate-600 mb-1">Urutan</label>
+              <input id="pgUrutan" type="number" value="1" min="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            </div>
           </div>
-          <div class="sm:col-span-2">
-            <label for="pgUrutan" class="block text-xs font-semibold text-slate-600 mb-1">Urutan</label>
-            <input id="pgUrutan" type="number" value="1" min="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-          </div>
-          <div class="sm:col-span-12 flex justify-end mt-1">
+
+          <div class="flex justify-end">
             <button id="pengurusSubmitBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer">
               + Tambah Pengurus
             </button>
           </div>
         </form>
+
         <ul id="adminPengurusList" class="divide-y divide-slate-100 text-sm">
           <li class="py-4 text-slate-400 text-center">Memuat pengurus...</li>
         </ul>
@@ -376,7 +463,25 @@
     let allPengumuman = [];
     let allProfiles = [];
     let pendingDelete = null;
+    let currentQrEvent = null;
+    let pgFotoDataUrl = null;
     let toastTimer = null;
+
+    const DEFAULT_PENGURUS_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23d1fae5'/%3E%3Ccircle cx='40' cy='31' r='13' fill='%23047857'/%3E%3Cpath d='M18 68c0-12 10-20 22-20s22 8 22 20' fill='%23047857'/%3E%3C/svg%3E";
+
+    function toYmdLocal(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function initDefaultPeriodInputs() {
+      const now = new Date();
+      document.getElementById("filterTanggalInput").value = toYmdLocal(now);
+      document.getElementById("filterBulanSelect").value = String(now.getMonth() + 1).padStart(2, "0");
+      document.getElementById("filterTahunInput").value = String(now.getFullYear());
+    }
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
@@ -393,6 +498,16 @@
       const parsed = new Date(`${dateStr}T00:00:00`);
       if (Number.isNaN(parsed.getTime())) return escapeHtml(dateStr);
       return parsed.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function generateEventQrCode(item) {
+      const raw = `${item.id}|${item.tanggal_acara || ""}|${item.waktu_acara || ""}|PAC_MOJOPURO_QR`;
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash + raw.charCodeAt(i)) | 0;
+      }
+      const sig = Math.abs(hash).toString(36).toUpperCase().padStart(6, "0").slice(0, 6);
+      return `MOJOPURO:${item.id}:${sig}`;
     }
 
     function getStatusBadge(status) {
@@ -415,7 +530,7 @@
       }`;
       box.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add("hidden"), 4000);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 4500);
     }
 
     function showAdminAlert(msg, isErr = false) {
@@ -439,6 +554,240 @@
           ? "admin-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-amber-400 text-slate-900 shadow-sm transition cursor-pointer"
           : "admin-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-white/10 transition cursor-pointer";
       });
+    }
+
+    async function handlePgFotoChange(input) {
+      const file = input.files?.[0];
+      if (!file) {
+        pgFotoDataUrl = null;
+        document.getElementById("pgFotoPreview").src = DEFAULT_PENGURUS_AVATAR;
+        return;
+      }
+
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const size = 200;
+              const canvas = document.createElement("canvas");
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext("2d");
+              const minSide = Math.min(img.width, img.height);
+              const sx = (img.width - minSide) / 2;
+              const sy = (img.height - minSide) / 2;
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              resolve(canvas.toDataURL("image/jpeg", 0.8));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        pgFotoDataUrl = dataUrl;
+        document.getElementById("pgFotoPreview").src = dataUrl;
+      } catch (e) {
+        showToast("Gagal memproses foto. Pilih file gambar lain.", true);
+      }
+    }
+
+    function onPeriodeChange() {
+      const periode = document.getElementById("filterPeriodeAbsen").value;
+      const wrapTanggal = document.getElementById("wrapFilterTanggal");
+      const wrapBulan = document.getElementById("wrapFilterBulan");
+      const wrapTahun = document.getElementById("wrapFilterTahun");
+      const labelTanggal = document.getElementById("labelFilterTanggal");
+
+      wrapTanggal.classList.add("hidden");
+      wrapBulan.classList.add("hidden");
+      wrapTahun.classList.add("hidden");
+
+      if (periode === "HARI") {
+        labelTanggal.textContent = "Pilih Tanggal";
+        wrapTanggal.classList.remove("hidden");
+      } else if (periode === "MINGGU") {
+        labelTanggal.textContent = "Pilih Tanggal dalam Minggu";
+        wrapTanggal.classList.remove("hidden");
+      } else if (periode === "BULAN") {
+        wrapBulan.classList.remove("hidden");
+        wrapTahun.classList.remove("hidden");
+      } else if (periode === "TAHUN") {
+        wrapTahun.classList.remove("hidden");
+      }
+      renderRekapAbsensi();
+    }
+
+    function getPeriodeMeta() {
+      const periode = document.getElementById("filterPeriodeAbsen").value;
+      const tglVal = document.getElementById("filterTanggalInput").value || toYmdLocal(new Date());
+      const bulanVal = document.getElementById("filterBulanSelect").value;
+      const tahunVal = document.getElementById("filterTahunInput").value || String(new Date().getFullYear());
+
+      if (periode === "HARI") {
+        return {
+          mode: "HARI",
+          label: `Harian: ${formatTanggal(tglVal)}`,
+          fileSuffix: `harian-${tglVal}`,
+          match: (ymd) => ymd === tglVal
+        };
+      }
+      if (periode === "MINGGU") {
+        const base = new Date(`${tglVal}T00:00:00`);
+        const day = base.getDay();
+        const diffToMon = day === 0 ? -6 : 1 - day;
+        const start = new Date(base);
+        start.setDate(base.getDate() + diffToMon);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        const startStr = toYmdLocal(start);
+        const endStr = toYmdLocal(end);
+        return {
+          mode: "MINGGU",
+          label: `Mingguan: ${formatTanggal(startStr)} - ${formatTanggal(endStr)}`,
+          fileSuffix: `mingguan-${startStr}`,
+          match: (ymd) => ymd >= startStr && ymd <= endStr
+        };
+      }
+      if (periode === "BULAN") {
+        const namaBulan = document.getElementById("filterBulanSelect").selectedOptions[0]?.textContent || bulanVal;
+        const prefix = `${tahunVal}-${bulanVal}`;
+        return {
+          mode: "BULAN",
+          label: `Bulanan: ${namaBulan} ${tahunVal}`,
+          fileSuffix: `bulanan-${prefix}`,
+          match: (ymd) => ymd.startsWith(prefix)
+        };
+      }
+      if (periode === "TAHUN") {
+        const prefix = `${tahunVal}-`;
+        return {
+          mode: "TAHUN",
+          label: `Tahunan: Tahun ${tahunVal}`,
+          fileSuffix: `tahunan-${tahunVal}`,
+          match: (ymd) => ymd.startsWith(prefix)
+        };
+      }
+      return {
+        mode: "ALL",
+        label: "Semua Periode",
+        fileSuffix: "semua-periode",
+        match: () => true
+      };
+    }
+
+    function getFilteredAbsensi() {
+      const keyword = document.getElementById("searchAbsen").value.trim().toLowerCase();
+      const acaraId = document.getElementById("filterAcaraAbsen").value;
+      const status = document.getElementById("filterStatusAbsen").value;
+      const periodeMeta = getPeriodeMeta();
+
+      const items = allAbsensi.filter((a) => {
+        const recDate = a.pengumuman?.tanggal_acara || (a.waktu_absen ? String(a.waktu_absen).slice(0, 10) : "");
+        const matchPeriode = periodeMeta.mode === "ALL" || (recDate && periodeMeta.match(recDate));
+        const matchStatus = status === "ALL" || a.status === status;
+        const matchAcara = acaraId === "ALL" || String(a.pengumuman_id || a.pengumuman?.id || "") === acaraId;
+        const nama = (a.profiles?.nama_lengkap || "").toLowerCase();
+        const uname = (a.profiles?.username || "").toLowerCase();
+        const ket = (a.keterangan || "").toLowerCase();
+        const judul = (a.pengumuman?.judul || "").toLowerCase();
+        const matchKeyword = !keyword || nama.includes(keyword) || uname.includes(keyword) || ket.includes(keyword) || judul.includes(keyword);
+        return matchPeriode && matchStatus && matchAcara && matchKeyword;
+      });
+
+      return { items, periodeMeta };
+    }
+
+    function openQrModal(eventId) {
+      const item = allPengumuman.find((p) => Number(p.id) === Number(eventId));
+      if (!item) return;
+      currentQrEvent = item;
+
+      const qrPayload = generateEventQrCode(item);
+      document.getElementById("qrModalTitle").textContent = item.judul || "Pengajian";
+      document.getElementById("qrModalMeta").textContent = `${formatTanggal(item.tanggal_acara)} • ${item.waktu_acara || "-"} • ${item.lokasi || "-"}`;
+      document.getElementById("qrCodeText").textContent = `Kode Acara: ${qrPayload}`;
+
+      const badge = document.getElementById("qrModalBadge");
+      if (item.is_aktif_absen) {
+        badge.textContent = "Absen Dibuka";
+        badge.className = "text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+      } else {
+        badge.textContent = "Absen Ditutup";
+        badge.className = "text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-200 text-slate-700";
+      }
+
+      const box = document.getElementById("qrCodeBox");
+      box.innerHTML = "";
+      new QRCode(box, {
+        text: qrPayload,
+        width: 230,
+        height: 230,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      document.getElementById("qrModal").classList.remove("hidden");
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.add("hidden");
+    }
+
+    function getQrDataUrl() {
+      const canvas = document.querySelector("#qrCodeBox canvas");
+      if (canvas) return canvas.toDataURL("image/png");
+      const img = document.querySelector("#qrCodeBox img");
+      return img ? img.src : null;
+    }
+
+    function downloadQrImage() {
+      const dataUrl = getQrDataUrl();
+      if (!dataUrl || !currentQrEvent) return showToast("QR gagal diunduh.", true);
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `qr-absen-${currentQrEvent.id}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("QR Code berhasil diunduh.");
+    }
+
+    function printQrPoster() {
+      const dataUrl = getQrDataUrl();
+      if (!dataUrl || !currentQrEvent) return;
+      const win = window.open("", "_blank", "width=600,height=750");
+      if (!win) return showToast("Izinkan pop-up browser untuk mencetak QR.", true);
+
+      win.document.title = `QR Absen - ${currentQrEvent.judul || "Pengajian"}`;
+      win.document.head.innerHTML = `
+        <style>
+          body { font-family: sans-serif; text-align: center; padding: 40px; color: #0f172a; }
+          .card { border: 2px solid #047857; border-radius: 20px; padding: 32px; max-width: 420px; margin: 0 auto; }
+          h1 { color: #047857; font-size: 22px; margin-bottom: 6px; }
+          p { color: #475569; font-size: 14px; margin: 4px 0; }
+          img { width: 280px; height: 280px; margin: 24px auto; display: block; }
+          .hint { font-weight: bold; color: #0f172a; margin-top: 12px; font-size: 15px; }
+        </style>
+      `;
+      win.document.body.innerHTML = `
+        <div class="card">
+          <h1>${escapeHtml(currentQrEvent.judul)}</h1>
+          <p>${escapeHtml(formatTanggal(currentQrEvent.tanggal_acara))} • ${escapeHtml(currentQrEvent.waktu_acara)}</p>
+          <p>${escapeHtml(currentQrEvent.lokasi)}</p>
+          <img id="qrPrintImg" src="${dataUrl}" alt="QR Absensi" />
+          <p class="hint">Scan QR ini lewat Dashboard Jamaah untuk absen HADIR</p>
+        </div>
+      `;
+      const printImg = win.document.getElementById("qrPrintImg");
+      if (printImg) {
+        printImg.onload = () => win.print();
+      } else {
+        win.print();
+      }
     }
 
     function openLogoutModal() {
@@ -500,40 +849,35 @@
         showAdminAlert("Gagal mengubah status absensi: " + error.message, true);
         return;
       }
-      showAdminAlert(!currentStatus ? "Sesi absensi dibuka!" : "Sesi absensi ditutup.");
+      showAdminAlert(!currentStatus ? "Sesi absensi & QR dibuka!" : "Sesi absensi & QR ditutup.");
       await checkAdminAndLoad();
     }
 
     function renderRekapAbsensi() {
-      const keyword = document.getElementById("searchAbsen").value.trim().toLowerCase();
-      const acaraId = document.getElementById("filterAcaraAbsen").value;
-      const status = document.getElementById("filterStatusAbsen").value;
+      const { items: filtered, periodeMeta } = getFilteredAbsensi();
       const rBody = document.getElementById("rekapAbsenBody");
 
-      const filtered = allAbsensi.filter((a) => {
-        const matchStatus = status === "ALL" || a.status === status;
-        const matchAcara = acaraId === "ALL" || String(a.pengumuman_id || a.pengumuman?.id || "") === acaraId;
-        const nama = (a.profiles?.nama_lengkap || "").toLowerCase();
-        const uname = (a.profiles?.username || "").toLowerCase();
-        const ket = (a.keterangan || "").toLowerCase();
-        const judul = (a.pengumuman?.judul || "").toLowerCase();
-        const matchKeyword = !keyword || nama.includes(keyword) || uname.includes(keyword) || ket.includes(keyword) || judul.includes(keyword);
-        return matchStatus && matchAcara && matchKeyword;
-      });
+      const hadir = filtered.filter((a) => a.status === "Hadir").length;
+      const izin = filtered.filter((a) => a.status === "Izin").length;
+      const sakit = filtered.filter((a) => a.status === "Sakit").length;
+
+      document.getElementById("periodeLabelInfo").textContent = `Periode: ${periodeMeta.label}`;
+      document.getElementById("rekapSummaryText").textContent = `${filtered.length} data (${hadir} Hadir • ${izin} Izin • ${sakit} Sakit)`;
 
       rBody.innerHTML = "";
       if (filtered.length === 0) {
-        rBody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500">Belum ada data absensi yang sesuai.</td></tr>`;
+        rBody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500">Belum ada data absensi pada periode ini.</td></tr>`;
         return;
       }
 
       filtered.forEach((a) => {
+        const tgl = a.pengumuman?.tanggal_acara || (a.waktu_absen ? String(a.waktu_absen).slice(0, 10) : "");
         rBody.innerHTML += `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(a.profiles?.nama_lengkap || "-")}</td>
             <td class="py-3 px-4 text-slate-500">@${escapeHtml(a.profiles?.username || "-")}</td>
             <td class="py-3 px-4 font-medium text-slate-800">${escapeHtml(a.pengumuman?.judul || "-")}</td>
-            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formatTanggal(a.pengumuman?.tanggal_acara)}</td>
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formatTanggal(tgl)}</td>
             <td class="py-3 px-4 whitespace-nowrap">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusBadge(a.status)}">
                 ${escapeHtml(a.status)}
@@ -543,6 +887,79 @@
           </tr>
         `;
       });
+    }
+
+    function downloadAbsensiPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        return showToast("Library PDF gagal dimuat. Periksa koneksi internet lalu refresh.", true);
+      }
+      const { items: filtered, periodeMeta } = getFilteredAbsensi();
+      if (!filtered.length) {
+        return showToast("Tidak ada data absensi pada periode ini untuk dicetak PDF.", true);
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const orgName = document.getElementById("orgNama").value.trim() || "PENGAJIAN LDII PAC MOJOPURO";
+      const acaraText = document.getElementById("filterAcaraAbsen").selectedOptions[0]?.textContent || "Semua Pengajian";
+
+      const hadir = filtered.filter((a) => a.status === "Hadir").length;
+      const izin = filtered.filter((a) => a.status === "Izin").length;
+      const sakit = filtered.filter((a) => a.status === "Sakit").length;
+      const cetakTgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+      // Header Emerald
+      doc.setFillColor(4, 120, 87);
+      doc.rect(0, 0, 210, 28, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.text(orgName.toUpperCase(), 14, 12);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text("LAPORAN REKAP ABSENSI JAMAAH", 14, 19);
+      doc.setFontSize(8.5);
+      doc.text(`Dicetak: ${cetakTgl}`, 196, 19, { align: "right" });
+
+      // Info Periode & Ringkasan
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(9.5);
+      doc.text(`Periode   : ${periodeMeta.label}`, 14, 36);
+      doc.text(`Pengajian : ${acaraText}`, 14, 41.5);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Ringkasan : Total ${filtered.length}   |   Hadir: ${hadir}   |   Izin: ${izin}   |   Sakit: ${sakit}`, 14, 47);
+
+      const rows = filtered.map((a, idx) => {
+        const tgl = a.pengumuman?.tanggal_acara || (a.waktu_absen ? String(a.waktu_absen).slice(0, 10) : "");
+        return [
+          idx + 1,
+          a.profiles?.nama_lengkap || "-",
+          `@${a.profiles?.username || "-"}`,
+          a.pengumuman?.judul || "-",
+          formatTanggal(tgl),
+          a.status || "-",
+          a.keterangan || "-"
+        ];
+      });
+
+      doc.autoTable({
+        startY: 52,
+        head: [["No", "Nama Jamaah", "ID", "Pengajian", "Tanggal", "Status", "Keterangan / Alasan"]],
+        body: rows,
+        theme: "grid",
+        styles: { fontSize: 8, cellPadding: 2.5, textColor: [30, 41, 59] },
+        headStyles: { fillColor: [4, 120, 87], textColor: [255, 255, 255], fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: {
+          0: { cellWidth: 9, halign: "center" },
+          2: { cellWidth: 24 },
+          4: { cellWidth: 23 },
+          5: { cellWidth: 16, halign: "center" }
+        }
+      });
+
+      doc.save(`rekap-absensi-${periodeMeta.fileSuffix}.pdf`);
+      showToast("Rekap absensi PDF berhasil diunduh!");
     }
 
     function renderAdminPengumuman() {
@@ -556,7 +973,7 @@
       allPengumuman.forEach((item) => {
         const isAktif = Boolean(item.is_aktif_absen);
         listEl.innerHTML += `
-          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="font-bold text-slate-900">${escapeHtml(item.judul)}</h3>
@@ -567,7 +984,10 @@
               <p class="text-xs text-slate-600">${formatTanggal(item.tanggal_acara)} • ${escapeHtml(item.waktu_acara)} • ${escapeHtml(item.lokasi)}</p>
               <p class="text-xs text-slate-500">${escapeHtml(item.isi)}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="openQrModal(${Number(item.id)})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">
+                Lihat QR Absen
+              </button>
               <button type="button" onclick="toggleAktifAbsen(${Number(item.id)}, ${isAktif})" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                 isAktif
                   ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
@@ -642,17 +1062,18 @@
     }
 
     function downloadAbsensiCsv() {
-      if (!allAbsensi.length) return showToast("Belum ada data absensi untuk diunduh.", true);
+      const { items: filtered, periodeMeta } = getFilteredAbsensi();
+      if (!filtered.length) return showToast("Belum ada data absensi pada periode ini.", true);
       const headers = ["Nama Jamaah", "ID", "Pengajian", "Tanggal", "Status", "Keterangan"];
-      const rows = allAbsensi.map((a) => [
+      const rows = filtered.map((a) => [
         a.profiles?.nama_lengkap || "-",
         `@${a.profiles?.username || "-"}`,
         a.pengumuman?.judul || "-",
-        a.pengumuman?.tanggal_acara || "-",
+        a.pengumuman?.tanggal_acara || (a.waktu_absen ? String(a.waktu_absen).slice(0, 10) : "-"),
         a.status,
         a.keterangan || "-"
       ]);
-      downloadCsvFile("rekap-absensi-jamaah.csv", headers, rows);
+      downloadCsvFile(`rekap-absensi-${periodeMeta.fileSuffix}.csv`, headers, rows);
     }
 
     function downloadJamaahCsv() {
@@ -688,7 +1109,6 @@
         return;
       }
 
-      // 1. Load Profil Organisasi
       const { data: org } = await supabaseClient.from("profil_organisasi").select("*").eq("id", 1).maybeSingle();
       if (org) {
         document.getElementById("orgNama").value = org.nama_organisasi || "";
@@ -698,7 +1118,6 @@
         document.getElementById("orgKontak").value = org.kontak || "";
       }
 
-      // 2. Load Pengurus
       const { data: pengurus } = await supabaseClient.from("pengurus").select("*").order("urutan");
       const pArr = pengurus || [];
       document.getElementById("statTotalPengurus").textContent = pArr.length;
@@ -708,15 +1127,16 @@
         pList.innerHTML = `<li class="py-4 text-slate-500 text-center">Belum ada pengurus yang ditambahkan.</li>`;
       } else {
         pArr.forEach((p) => {
+          const avatarHtml = p.foto
+            ? `<img src="${escapeHtml(p.foto)}" alt="${escapeHtml(p.nama)}" class="w-11 h-11 rounded-full object-cover border border-emerald-200 shrink-0" />`
+            : `<span class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(getInitials(p.nama))}</span>`;
           pList.innerHTML += `
-            <li class="py-2.5 flex justify-between items-center gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0">
-                  ${escapeHtml(getInitials(p.nama))}
-                </span>
+            <li class="py-3 flex justify-between items-center gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${avatarHtml}
                 <div class="min-w-0">
                   <p class="font-semibold text-slate-900 truncate">${escapeHtml(p.nama)}</p>
-                  <p class="text-xs text-slate-500">${escapeHtml(p.jabatan)} • Urutan ${Number(p.urutan || 1)}</p>
+                  <p class="text-xs text-slate-600">Dapukan: <span class="font-medium text-emerald-700">${escapeHtml(p.jabatan)}</span> • Urutan ${Number(p.urutan || 1)}</p>
                 </div>
               </div>
               <button type="button" onclick="openDeleteModal('pengurus', ${Number(p.id)}, '${escapeHtml(p.nama).replace(/'/g, "\\'")}')" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer shrink-0">
@@ -727,7 +1147,6 @@
         });
       }
 
-      // 3. Load Pengumuman
       const { data: pengumuman } = await supabaseClient.from("pengumuman").select("*").order("tanggal_acara", { ascending: false });
       allPengumuman = pengumuman || [];
       const activeCount = allPengumuman.filter((item) => item.is_aktif_absen).length;
@@ -746,16 +1165,14 @@
       if (prevSelectedAcara) acaraSelect.value = prevSelectedAcara;
       renderAdminPengumuman();
 
-      // 4. Load Data Jamaah
       const { data: profiles } = await supabaseClient.from("profiles").select("*").order("nama_lengkap", { ascending: true });
       allProfiles = profiles || [];
       document.getElementById("statTotalJamaah").textContent = allProfiles.length;
       renderJamaah();
 
-      // 5. Load Rekap Absensi
       const { data: absensi } = await supabaseClient
         .from("absensi")
-        .select("pengumuman_id, status, keterangan, profiles(nama_lengkap, username), pengumuman(id, judul, tanggal_acara)")
+        .select("pengumuman_id, status, keterangan, waktu_absen, profiles(nama_lengkap, username), pengumuman(id, judul, tanggal_acara)")
         .order("waktu_absen", { ascending: false });
 
       allAbsensi = absensi || [];
@@ -781,12 +1198,12 @@
       });
 
       btn.disabled = false;
-      btn.textContent = "Simpan Pengumuman";
+      btn.textContent = "Simpan & Buat QR";
 
       if (error) return showAdminAlert("Gagal simpan pengumuman: " + error.message, true);
       e.target.reset();
       document.getElementById("pAktifAbsen").checked = true;
-      showAdminAlert("Pengumuman / jadwal pengajian berhasil dipublikasikan!");
+      showAdminAlert("Jadwal & QR Code berhasil dibuat! Klik 'Lihat QR Absen' di bawah.");
       await checkAdminAndLoad();
     });
 
@@ -796,17 +1213,28 @@
       btn.disabled = true;
       btn.textContent = "Menambahkan...";
 
-      const { error } = await supabaseClient.from("pengurus").insert({
+      const payload = {
         nama: document.getElementById("pgNama").value.trim(),
         jabatan: document.getElementById("pgJabatan").value.trim(),
         urutan: Number(document.getElementById("pgUrutan").value) || 1
-      });
+      };
+      if (pgFotoDataUrl) payload.foto = pgFotoDataUrl;
+
+      const { error } = await supabaseClient.from("pengurus").insert(payload);
 
       btn.disabled = false;
       btn.textContent = "+ Tambah Pengurus";
 
-      if (error) return showAdminAlert("Gagal tambah pengurus: " + error.message, true);
+      if (error) {
+        if (error.message && error.message.toLowerCase().includes("foto")) {
+          return showAdminAlert("Kolom 'foto' belum ada di tabel pengurus Supabase. Jalankan SQL: ALTER TABLE pengurus ADD COLUMN IF NOT EXISTS foto text;", true);
+        }
+        return showAdminAlert("Gagal tambah pengurus: " + error.message, true);
+      }
+
       e.target.reset();
+      pgFotoDataUrl = null;
+      document.getElementById("pgFotoPreview").src = DEFAULT_PENGURUS_AVATAR;
       showAdminAlert("Susunan pengurus ditambahkan!");
       await checkAdminAndLoad();
     });
@@ -833,6 +1261,7 @@
       showAdminAlert("Profil organisasi berhasil diperbarui!");
     });
 
+    initDefaultPeriodInputs();
     checkAdminAndLoad();
   </script>
 </body>
