@@ -34,7 +34,8 @@
         <button type="button" onclick="closeQrModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2 cursor-pointer">&times;</button>
       </div>
       <h3 id="qrModalTitle" class="text-lg font-bold text-slate-900">Judul Acara</h3>
-      <p id="qrModalMeta" class="text-xs text-slate-500 mt-1 mb-4">Tanggal • Waktu • Lokasi</p>
+      <p id="qrModalMeta" class="text-xs text-slate-500 mt-1">Tanggal • Waktu • Lokasi</p>
+      <p id="qrModalPemateri" class="text-xs font-semibold text-emerald-700 mt-1 mb-4"></p>
 
       <div class="inline-flex p-4 bg-white rounded-2xl border-2 border-emerald-200 shadow-inner mb-3">
         <div id="qrCodeBox"></div>
@@ -88,7 +89,7 @@
         </div>
         <div>
           <h1 class="font-bold text-base sm:text-lg text-amber-400 leading-tight">Panel Admin Pengajian</h1>
-          <p class="text-xs text-slate-300 mt-0.5">Kelola jadwal, QR absensi, rekap PDF, jamaah &amp; pengurus</p>
+          <p class="text-xs text-slate-300 mt-0.5">Kelola jadwal, pemateri, QR absensi, rekap PDF, jamaah &amp; pengurus</p>
         </div>
       </div>
 
@@ -134,7 +135,7 @@
             Ruang Pengurus
           </span>
           <h2 class="text-lg sm:text-xl font-bold mt-2">Kelola Pengajian, QR Code &amp; Rekap PDF</h2>
-          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Rekap absensi harian, mingguan, bulanan, hingga tahunan siap diunduh dalam format PDF.</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Rekap absensi lengkap beserta jam kehadiran tersedia per hari, minggu, bulan, dan tahun.</p>
         </div>
         <button type="button" onclick="switchAdminTab('pengumuman')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer shrink-0">
           + Buat Jadwal &amp; QR Baru
@@ -202,13 +203,12 @@
             Unduh CSV
           </button>
           <button type="button" onclick="downloadAbsensiPdf()" class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" x2="12" y1="18" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
             Unduh Rekap PDF
           </button>
         </div>
       </div>
 
-      <!-- Filter Periode (Hari / Minggu / Bulan / Tahun) -->
+      <!-- Filter Periode -->
       <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
@@ -279,12 +279,13 @@
               <th class="py-3 px-4 font-semibold">ID</th>
               <th class="py-3 px-4 font-semibold">Pengajian</th>
               <th class="py-3 px-4 font-semibold">Tanggal</th>
+              <th class="py-3 px-4 font-semibold">Jam Absen</th>
               <th class="py-3 px-4 font-semibold">Status</th>
               <th class="py-3 px-4 font-semibold">Keterangan / Alasan</th>
             </tr>
           </thead>
           <tbody id="rekapAbsenBody" class="divide-y divide-slate-100 bg-white">
-            <tr><td colspan="6" class="py-6 px-4 text-center text-slate-400">Memuat data absensi...</td></tr>
+            <tr><td colspan="7" class="py-6 px-4 text-center text-slate-400">Memuat data absensi...</td></tr>
           </tbody>
         </table>
       </div>
@@ -312,8 +313,12 @@
             <input id="pLokasi" type="text" required placeholder="Misal: Masjid Al-Huda" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
           </div>
           <div class="md:col-span-2">
-            <label for="pIsi" class="block text-xs font-semibold text-slate-600 mb-1">Isi Pengumuman / Materi</label>
-            <input id="pIsi" type="text" required placeholder="Isi pengumuman / kitab yang dibahas" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+            <label for="pPemateri" class="block text-xs font-semibold text-slate-600 mb-1">Pemateri / Mubaligh</label>
+            <input id="pPemateri" type="text" required placeholder="Misal: Ust. H. Ahmad Fauzi" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div class="md:col-span-3">
+            <label for="pIsi" class="block text-xs font-semibold text-slate-600 mb-1">Isi Pengumuman / Materi Pengajian</label>
+            <textarea id="pIsi" rows="2" required placeholder="Tuliskan materi, kitab yang dibahas, atau catatan penting untuk jamaah" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20"></textarea>
           </div>
           <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
             <label for="pAktifAbsen" class="inline-flex items-center gap-2 text-sm cursor-pointer">
@@ -331,7 +336,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Daftar Jadwal &amp; QR Code Absensi</h2>
-            <p class="text-xs text-slate-500">Klik "Lihat QR Absen" pada setiap acara untuk ditampilkan atau dicetak</p>
+            <p class="text-xs text-slate-500">Klik "Lihat QR Absen" pada setiap acara untuk ditampilkan, diunduh, atau dicetak</p>
           </div>
         </div>
         <div id="adminPengumumanList" class="space-y-3">
@@ -494,6 +499,13 @@
       const parsed = new Date(`${dateStr}T00:00:00`);
       if (Number.isNaN(parsed.getTime())) return escapeHtml(dateStr);
       return parsed.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function formatJam(ts) {
+      if (!ts) return "-";
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return "-";
+      return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }).replace(".", ":") + " WIB";
     }
 
     function generateEventQrCode(item) {
@@ -701,10 +713,14 @@
       if (!item) return;
       currentQrEvent = item;
 
-      const qrPayload = generateEventQrCode(item);
+      const qrCode = generateEventQrCode(item);
+      const baseUrl = window.location.href.split("?")[0].replace(/[^/]*$/, "");
+      const qrPayload = `${baseUrl}dashboard.html?qr=${qrCode}`;
+
       document.getElementById("qrModalTitle").textContent = item.judul || "Pengajian";
       document.getElementById("qrModalMeta").textContent = `${formatTanggal(item.tanggal_acara)} • ${item.waktu_acara || "-"} • ${item.lokasi || "-"}`;
-      document.getElementById("qrCodeText").textContent = `Kode Acara: ${qrPayload}`;
+      document.getElementById("qrModalPemateri").textContent = item.pemateri ? `Pemateri: ${item.pemateri}` : "";
+      document.getElementById("qrCodeText").textContent = `Kode Acara: ${qrCode}`;
 
       const badge = document.getElementById("qrModalBadge");
       if (item.is_aktif_absen) {
@@ -719,11 +735,11 @@
       box.innerHTML = "";
       new QRCode(box, {
         text: qrPayload,
-        width: 230,
-        height: 230,
-        colorDark: "#0f172a",
+        width: 240,
+        height: 240,
+        colorDark: "#000000",
         colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.H
+        correctLevel: QRCode.CorrectLevel.M
       });
 
       document.getElementById("qrModal").classList.remove("hidden");
@@ -734,10 +750,20 @@
     }
 
     function getQrDataUrl() {
-      const canvas = document.querySelector("#qrCodeBox canvas");
-      if (canvas) return canvas.toDataURL("image/png");
-      const img = document.querySelector("#qrCodeBox img");
-      return img ? img.src : null;
+      const srcCanvas = document.querySelector("#qrCodeBox canvas");
+      if (!srcCanvas) {
+        const img = document.querySelector("#qrCodeBox img");
+        return img ? img.src : null;
+      }
+      const pad = 28;
+      const out = document.createElement("canvas");
+      out.width = srcCanvas.width + pad * 2;
+      out.height = srcCanvas.height + pad * 2;
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(srcCanvas, pad, pad);
+      return out.toDataURL("image/png");
     }
 
     function downloadQrImage() {
@@ -765,6 +791,7 @@
           .card { border: 2px solid #047857; border-radius: 20px; padding: 32px; max-width: 420px; margin: 0 auto; }
           h1 { color: #047857; font-size: 22px; margin-bottom: 6px; }
           p { color: #475569; font-size: 14px; margin: 4px 0; }
+          .pemateri { color: #047857; font-weight: bold; margin-top: 6px; }
           img { width: 280px; height: 280px; margin: 24px auto; display: block; }
           .hint { font-weight: bold; color: #0f172a; margin-top: 12px; font-size: 15px; }
         </style>
@@ -774,6 +801,7 @@
           <h1>${escapeHtml(currentQrEvent.judul)}</h1>
           <p>${escapeHtml(formatTanggal(currentQrEvent.tanggal_acara))} • ${escapeHtml(currentQrEvent.waktu_acara)}</p>
           <p>${escapeHtml(currentQrEvent.lokasi)}</p>
+          ${currentQrEvent.pemateri ? `<p class="pemateri">Pemateri: ${escapeHtml(currentQrEvent.pemateri)}</p>` : ""}
           <img id="qrPrintImg" src="${dataUrl}" alt="QR Absensi" />
           <p class="hint">Scan QR ini lewat Dashboard Jamaah untuk absen HADIR</p>
         </div>
@@ -862,18 +890,20 @@
 
       rBody.innerHTML = "";
       if (filtered.length === 0) {
-        rBody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500">Belum ada data absensi pada periode ini.</td></tr>`;
+        rBody.innerHTML = `<tr><td colspan="7" class="py-6 px-4 text-center text-slate-500">Belum ada data absensi pada periode ini.</td></tr>`;
         return;
       }
 
       filtered.forEach((a) => {
         const tgl = a.pengumuman?.tanggal_acara || (a.waktu_absen ? String(a.waktu_absen).slice(0, 10) : "");
+        const jam = formatJam(a.waktu_absen);
         rBody.innerHTML += `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(a.profiles?.nama_lengkap || "-")}</td>
             <td class="py-3 px-4 text-slate-500">@${escapeHtml(a.profiles?.username || "-")}</td>
             <td class="py-3 px-4 font-medium text-slate-800">${escapeHtml(a.pengumuman?.judul || "-")}</td>
             <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formatTanggal(tgl)}</td>
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap font-mono text-xs">${escapeHtml(jam)}</td>
             <td class="py-3 px-4 whitespace-nowrap">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusBadge(a.status)}">
                 ${escapeHtml(a.status)}
@@ -931,6 +961,7 @@
           `@${a.profiles?.username || "-"}`,
           a.pengumuman?.judul || "-",
           formatTanggal(tgl),
+          formatJam(a.waktu_absen),
           a.status || "-",
           a.keterangan || "-"
         ];
@@ -938,17 +969,18 @@
 
       doc.autoTable({
         startY: 52,
-        head: [["No", "Nama Jamaah", "ID", "Pengajian", "Tanggal", "Status", "Keterangan / Alasan"]],
+        head: [["No", "Nama Jamaah", "ID", "Pengajian", "Tanggal", "Jam", "Status", "Keterangan"]],
         body: rows,
         theme: "grid",
-        styles: { fontSize: 8, cellPadding: 2.5, textColor: [30, 41, 59] },
+        styles: { fontSize: 7.5, cellPadding: 2, textColor: [30, 41, 59] },
         headStyles: { fillColor: [4, 120, 87], textColor: [255, 255, 255], fontStyle: "bold" },
         alternateRowStyles: { fillColor: [248, 250, 252] },
         columnStyles: {
-          0: { cellWidth: 9, halign: "center" },
-          2: { cellWidth: 24 },
-          4: { cellWidth: 23 },
-          5: { cellWidth: 16, halign: "center" }
+          0: { cellWidth: 8, halign: "center" },
+          2: { cellWidth: 21 },
+          4: { cellWidth: 20 },
+          5: { cellWidth: 16, halign: "center" },
+          6: { cellWidth: 14, halign: "center" }
         }
       });
 
@@ -976,7 +1008,8 @@
                 </span>
               </div>
               <p class="text-xs text-slate-600">${formatTanggal(item.tanggal_acara)} • ${escapeHtml(item.waktu_acara)} • ${escapeHtml(item.lokasi)}</p>
-              <p class="text-xs text-slate-500">${escapeHtml(item.isi)}</p>
+              ${item.pemateri ? `<p class="text-xs font-semibold text-emerald-700">Pemateri: ${escapeHtml(item.pemateri)}</p>` : ""}
+              <p class="text-xs text-slate-500 whitespace-pre-line">${escapeHtml(item.isi)}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button type="button" onclick="openQrModal(${Number(item.id)})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">
@@ -1058,12 +1091,13 @@
     function downloadAbsensiCsv() {
       const { items: filtered, periodeMeta } = getFilteredAbsensi();
       if (!filtered.length) return showToast("Belum ada data absensi pada periode ini.", true);
-      const headers = ["Nama Jamaah", "ID", "Pengajian", "Tanggal", "Status", "Keterangan"];
+      const headers = ["Nama Jamaah", "ID", "Pengajian", "Tanggal", "Jam Absen", "Status", "Keterangan"];
       const rows = filtered.map((a) => [
         a.profiles?.nama_lengkap || "-",
         `@${a.profiles?.username || "-"}`,
         a.pengumuman?.judul || "-",
         a.pengumuman?.tanggal_acara || (a.waktu_absen ? String(a.waktu_absen).slice(0, 10) : "-"),
+        formatJam(a.waktu_absen),
         a.status,
         a.keterangan || "-"
       ]);
@@ -1182,19 +1216,27 @@
       btn.disabled = true;
       btn.textContent = "Menyimpan...";
 
-      const { error } = await supabaseClient.from("pengumuman").insert({
+      const payload = {
         judul: document.getElementById("pJudul").value.trim(),
         tanggal_acara: document.getElementById("pTanggal").value,
         waktu_acara: document.getElementById("pWaktu").value.trim(),
         lokasi: document.getElementById("pLokasi").value.trim(),
+        pemateri: document.getElementById("pPemateri").value.trim(),
         isi: document.getElementById("pIsi").value.trim(),
         is_aktif_absen: document.getElementById("pAktifAbsen").checked
-      });
+      };
+
+      const { error } = await supabaseClient.from("pengumuman").insert(payload);
 
       btn.disabled = false;
       btn.textContent = "Simpan & Buat QR";
 
-      if (error) return showAdminAlert("Gagal simpan pengumuman: " + error.message, true);
+      if (error) {
+        if (error.message && error.message.toLowerCase().includes("pemateri")) {
+          return showAdminAlert("Kolom 'pemateri' belum ada di tabel pengumuman Supabase. Jalankan SQL: ALTER TABLE pengumuman ADD COLUMN IF NOT EXISTS pemateri text;", true);
+        }
+        return showAdminAlert("Gagal simpan pengumuman: " + error.message, true);
+      }
       e.target.reset();
       document.getElementById("pAktifAbsen").checked = true;
       showAdminAlert("Jadwal & QR Code berhasil dibuat! Klik 'Lihat QR Absen' di bawah.");
