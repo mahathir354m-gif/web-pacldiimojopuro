@@ -22,6 +22,37 @@
   <!-- Toast Notification -->
   <div id="toastBox" class="fixed top-4 right-4 z-50 hidden max-w-sm w-[calc(100%-2rem)] sm:w-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5 transition-all"></div>
 
+  <!-- Modal Detail Isi Pengajian & Kehadiran User -->
+  <div id="pengumumanDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span id="detailModalStatusBadge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+            Detail Pengajian
+          </span>
+          <h3 id="detailModalTitle" class="text-lg font-bold text-slate-900 mt-2">Judul Pengajian</h3>
+        </div>
+        <button type="button" onclick="closePengumumanDetailModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+
+      <div class="space-y-1.5 text-xs text-slate-600 pb-4 border-b border-slate-100">
+        <p id="detailModalWaktu"></p>
+        <p id="detailModalLokasi"></p>
+        <p id="detailModalPemateri" class="font-semibold text-emerald-700"></p>
+      </div>
+
+      <div class="py-4 border-b border-slate-100">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Isi / Materi Pengajian</p>
+        <div id="detailModalIsi" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-3.5 rounded-xl border border-slate-200/70"></div>
+      </div>
+
+      <div class="pt-4">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Status Kehadiran Saya</p>
+        <div id="detailModalAbsenBox" class="p-4 rounded-xl border"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Ucapan Doa Sakit -->
   <div id="doaModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-emerald-200 text-center">
@@ -178,7 +209,7 @@
         </div>
       </section>
 
-      <!-- Absensi Pengajian (Scan QR untuk Hadir / Form Khusus Izin & Sakit) -->
+      <!-- Absensi Pengajian (Scan QR / Izin & Sakit) -->
       <section id="absenSection" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
           <div>
@@ -204,16 +235,26 @@
             <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
               Arahkan kamera ke QR Code acara dari Admin
             </div>
-            <div id="qrReader" class="rounded-xl overflow-hidden bg-slate-900/5 min-h-[220px] flex items-center justify-center text-xs text-slate-400">
-              Kamera belum aktif. Klik tombol di bawah untuk mulai scan.
+
+            <div class="rounded-xl overflow-hidden bg-slate-900/5 border border-slate-200">
+              <p id="qrPlaceholder" class="py-16 px-4 text-xs text-slate-400">
+                Kamera belum aktif. Klik "Buka Kamera Scan QR" atau pilih gambar QR yang sudah didownload.
+              </p>
+              <div id="qrReader" class="w-full"></div>
             </div>
-            <div class="flex items-center justify-center gap-2 pt-1">
+            <div id="qrFileTemp" class="hidden"></div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
               <button id="startScanBtn" type="button" onclick="startQrScanner()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
                 Buka Kamera Scan QR
               </button>
               <button id="stopScanBtn" type="button" onclick="stopQrScanner()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
                 Hentikan Kamera
               </button>
+              <label for="qrFileInput" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                Pilih Gambar QR
+              </label>
+              <input id="qrFileInput" type="file" accept="image/*" onchange="scanQrFromFile(this)" class="hidden" />
             </div>
           </div>
         </div>
@@ -238,7 +279,7 @@
             <textarea id="ketInput" rows="2" required placeholder="Contoh: Izin tidak mengaji karena ada urusan keluarga"
               class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></textarea>
             <p id="alasanHint" class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-              <strong>Wajib spesifik (jangan umum):</strong> Contoh yang diterima: <em>"izin tidak mengaji karena ada urusan keluarga"</em>, <em>"izin tidak masuk karena badan terasa kurang enak"</em>, <em>"izin pulang cepat karena ada keperluan mendadak"</em>, atau <em>"izin tidak ikut kelas karena ada acara keluarga"</em>.
+              <strong>Wajib spesifik (jangan umum):</strong> Contoh yang diterima: <em>"izin tidak mengaji karena ada urusan keluarga"</em>, <em>"izin tidak masuk karena badan terasa kurang enak"</em>, <em>"izin pulang cepat karena ada keperluan"</em>, atau <em>"izin tidak ikut kelas karena ada acara"</em>.
             </p>
           </div>
           <div class="md:col-span-12 flex justify-end">
@@ -272,13 +313,14 @@
               <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
                 <th class="py-3 px-4 font-semibold">Pengajian</th>
                 <th class="py-3 px-4 font-semibold">Tanggal</th>
+                <th class="py-3 px-4 font-semibold">Jam Absen</th>
                 <th class="py-3 px-4 font-semibold">Status</th>
                 <th class="py-3 px-4 font-semibold">Keterangan / Alasan</th>
               </tr>
             </thead>
             <tbody id="riwayatAbsenBody" class="divide-y divide-slate-100 bg-white">
               <tr>
-                <td colspan="4" class="py-6 px-4 text-center text-slate-400 text-sm">Memuat riwayat absensi...</td>
+                <td colspan="5" class="py-6 px-4 text-center text-slate-400 text-sm">Memuat riwayat absensi...</td>
               </tr>
             </tbody>
           </table>
@@ -292,11 +334,11 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Pengumuman &amp; Jadwal Pengajian</h2>
-            <p class="text-xs text-slate-500">Semua informasi kegiatan dan jadwal absensi aktif</p>
+            <p class="text-xs text-slate-500">Klik "Lihat Isi &amp; Kehadiran" untuk membaca materi pengajian lengkap beserta catatan absenmu</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <input id="searchPengumuman" type="search" oninput="renderPengumuman()" placeholder="Cari acara / lokasi..."
-              class="flex-1 sm:w-52 border border-slate-200 rounded-lg px-3 py-1.5 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <input id="searchPengumuman" type="search" oninput="renderPengumuman()" placeholder="Cari acara / pemateri / lokasi..."
+              class="flex-1 sm:w-56 border border-slate-200 rounded-lg px-3 py-1.5 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
             <select id="filterPengumuman" onchange="renderPengumuman()" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
               <option value="ALL">Semua Acara</option>
               <option value="ACTIVE">Absen Dibuka</option>
@@ -399,6 +441,13 @@
       const parsed = new Date(`${dateStr}T00:00:00`);
       if (Number.isNaN(parsed.getTime())) return escapeHtml(dateStr);
       return parsed.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function formatJam(ts) {
+      if (!ts) return "-";
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return "-";
+      return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }).replace(".", ":") + " WIB";
     }
 
     function generateEventQrCode(item) {
@@ -553,6 +602,59 @@
       document.getElementById("doaModal").classList.add("hidden");
     }
 
+    function openPengumumanDetailModal(pengumumanId) {
+      const item = allPengumuman.find((p) => Number(p.id) === Number(pengumumanId));
+      if (!item) return;
+      const myAbsen = allRiwayat.find((r) => Number(r.pengumuman_id) === Number(item.id));
+
+      const statusBadge = document.getElementById("detailModalStatusBadge");
+      statusBadge.textContent = item.is_aktif_absen ? "Sesi Absen Dibuka" : "Sesi Absen Ditutup";
+      statusBadge.className = `inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${
+        item.is_aktif_absen ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"
+      }`;
+
+      document.getElementById("detailModalTitle").textContent = item.judul || "Pengajian";
+      document.getElementById("detailModalWaktu").textContent = `Waktu: ${formatTanggal(item.tanggal_acara)} • ${item.waktu_acara || "-"}`;
+      document.getElementById("detailModalLokasi").textContent = `Lokasi: ${item.lokasi || "-"}`;
+      document.getElementById("detailModalPemateri").textContent = item.pemateri ? `Pemateri: ${item.pemateri}` : "";
+      document.getElementById("detailModalIsi").textContent = item.isi || "Tidak ada catatan isi pengajian.";
+
+      const absenBox = document.getElementById("detailModalAbsenBox");
+      if (myAbsen) {
+        absenBox.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50/70 space-y-2 text-sm";
+        absenBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${getStatusBadge(myAbsen.status)}">
+              ${escapeHtml(myAbsen.status)}
+            </span>
+            <span class="text-xs font-semibold text-slate-600">Jam tercatat: ${escapeHtml(formatJam(myAbsen.waktu_absen))}</span>
+          </div>
+          <p class="text-xs text-slate-700"><strong>Keterangan:</strong> ${escapeHtml(myAbsen.keterangan || "-")}</p>
+        `;
+      } else {
+        absenBox.className = "p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3 text-sm";
+        absenBox.innerHTML = `
+          <p class="text-xs text-slate-600 font-medium">Kamu belum mencatat kehadiran pada pengajian ini.</p>
+          ${item.is_aktif_absen ? `
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="closePengumumanDetailModal(); quickScanPrompt(${Number(item.id)})" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition cursor-pointer">
+                Scan QR Hadir
+              </button>
+              <button type="button" onclick="closePengumumanDetailModal(); quickIzinPrompt(${Number(item.id)})" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold py-2 px-3 rounded-lg transition cursor-pointer">
+                Ajukan Izin / Sakit
+              </button>
+            </div>
+          ` : ""}
+        `;
+      }
+
+      document.getElementById("pengumumanDetailModal").classList.remove("hidden");
+    }
+
+    function closePengumumanDetailModal() {
+      document.getElementById("pengumumanDetailModal").classList.add("hidden");
+    }
+
     async function startQrScanner() {
       if (isScannerRunning) return;
       if (typeof Html5Qrcode === "undefined") {
@@ -563,11 +665,19 @@
       isProcessingQr = false;
       const startBtn = document.getElementById("startScanBtn");
       const stopBtn = document.getElementById("stopScanBtn");
+      const placeholder = document.getElementById("qrPlaceholder");
       startBtn.disabled = true;
       startBtn.textContent = "Membuka kamera...";
+      placeholder.classList.add("hidden");
 
       html5QrScanner = new Html5Qrcode("qrReader");
-      const config = { fps: 10, qrbox: { width: 220, height: 220 } };
+      const config = {
+        fps: 10,
+        qrbox: (w, h) => {
+          const size = Math.max(160, Math.floor(Math.min(w, h) * 0.72));
+          return { width: size, height: size };
+        }
+      };
 
       try {
         await html5QrScanner.start({ facingMode: "environment" }, config, onQrScanned, () => {});
@@ -583,7 +693,8 @@
           startBtn.classList.add("hidden");
           stopBtn.classList.remove("hidden");
         } catch (err2) {
-          showAbsenMsg("Gagal membuka kamera. Pastikan izin kamera browser diizinkan.", true);
+          placeholder.classList.remove("hidden");
+          showAbsenMsg("Gagal membuka kamera. Pastikan izin kamera browser diizinkan atau gunakan tombol 'Pilih Gambar QR'.", true);
           startBtn.disabled = false;
           startBtn.textContent = "Buka Kamera Scan QR";
         }
@@ -593,6 +704,7 @@
     async function stopQrScanner() {
       const startBtn = document.getElementById("startScanBtn");
       const stopBtn = document.getElementById("stopScanBtn");
+      const placeholder = document.getElementById("qrPlaceholder");
       if (html5QrScanner && isScannerRunning) {
         try {
           await html5QrScanner.stop();
@@ -600,59 +712,89 @@
         } catch (e) {}
       }
       isScannerRunning = false;
+      placeholder.classList.remove("hidden");
       startBtn.disabled = false;
       startBtn.textContent = "Buka Kamera Scan QR";
       startBtn.classList.remove("hidden");
       stopBtn.classList.add("hidden");
     }
 
+    async function scanQrFromFile(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      if (typeof Html5Qrcode === "undefined") {
+        showAbsenMsg("Library QR gagal dimuat.", true);
+        return;
+      }
+
+      showToast("Membaca gambar QR...");
+      const fileScanner = new Html5Qrcode("qrFileTemp");
+      try {
+        const decodedText = await fileScanner.scanFile(file, false);
+        await onQrScanned(decodedText);
+      } catch (err) {
+        showAbsenMsg("QR tidak terbaca dari gambar tersebut. Pastikan gambar QR jelas dan tidak terpotong.", true);
+      } finally {
+        try { fileScanner.clear(); } catch (e) {}
+        input.value = "";
+      }
+    }
+
     async function onQrScanned(decodedText) {
       if (isProcessingQr) return;
       isProcessingQr = true;
 
-      const text = String(decodedText || "").trim();
-      const parts = text.split(":");
-      if (parts.length !== 3 || parts[0] !== "MOJOPURO") {
-        showAbsenMsg("QR Code tidak dikenali. Pastikan scan QR resmi dari Pengurus.", true);
-        setTimeout(() => { isProcessingQr = false; }, 2000);
-        return;
-      }
+      try {
+        const raw = String(decodedText || "").trim();
+        const match = raw.match(/MOJOPURO:(\d+):([A-Z0-9]+)/i);
+        if (!match) {
+          showAbsenMsg("QR Code tidak dikenali. Pastikan scan QR resmi dari Pengurus.", true);
+          setTimeout(() => { isProcessingQr = false; }, 2000);
+          return;
+        }
 
-      const eventId = Number(parts[1]);
-      const eventItem = allPengumuman.find((p) => Number(p.id) === eventId);
+        const eventId = Number(match[1]);
+        const normalizedCode = `MOJOPURO:${eventId}:${match[2].toUpperCase()}`;
+        const eventItem = allPengumuman.find((p) => Number(p.id) === eventId);
 
-      if (!eventItem || generateEventQrCode(eventItem) !== text) {
-        showAbsenMsg("QR Code tidak valid untuk acara pengajian ini.", true);
-        setTimeout(() => { isProcessingQr = false; }, 2000);
-        return;
-      }
+        if (!eventItem || generateEventQrCode(eventItem) !== normalizedCode) {
+          showAbsenMsg("QR Code tidak valid untuk acara pengajian ini.", true);
+          setTimeout(() => { isProcessingQr = false; }, 2000);
+          return;
+        }
 
-      if (!eventItem.is_aktif_absen) {
+        if (!eventItem.is_aktif_absen) {
+          await stopQrScanner();
+          showAbsenMsg(`Sesi absensi untuk "${eventItem.judul}" sudah ditutup oleh admin.`, true);
+          isProcessingQr = false;
+          return;
+        }
+
         await stopQrScanner();
-        showAbsenMsg(`Sesi absensi untuk "${eventItem.judul}" sudah ditutup oleh admin.`, true);
+
+        const nowIso = new Date().toISOString();
+        const { error } = await supabaseClient
+          .from("absensi")
+          .upsert({
+            user_id: currentUser.id,
+            pengumuman_id: eventId,
+            status: "Hadir",
+            keterangan: "Hadir via Scan QR",
+            waktu_absen: nowIso
+          }, { onConflict: "user_id,pengumuman_id" });
+
         isProcessingQr = false;
-        return;
+        if (error) {
+          showAbsenMsg("Gagal menyimpan absensi QR: " + error.message, true);
+          return;
+        }
+
+        showAbsenMsg(`Alhamdulillah! Kehadiran kamu di "${eventItem.judul}" tercatat pada ${formatJam(nowIso)}.`);
+        await loadData();
+      } catch (err) {
+        isProcessingQr = false;
+        showAbsenMsg("Terjadi kesalahan saat memproses QR: " + (err.message || err), true);
       }
-
-      await stopQrScanner();
-
-      const { error } = await supabaseClient
-        .from("absensi")
-        .upsert({
-          user_id: currentUser.id,
-          pengumuman_id: eventId,
-          status: "Hadir",
-          keterangan: "Hadir via Scan QR"
-        }, { onConflict: "user_id,pengumuman_id" });
-
-      isProcessingQr = false;
-      if (error) {
-        showAbsenMsg("Gagal menyimpan absensi QR: " + error.message, true);
-        return;
-      }
-
-      showAbsenMsg(`Alhamdulillah! Kehadiran kamu di "${eventItem.judul}" berhasil tercatat.`);
-      await loadData();
     }
 
     function quickScanPrompt(pengumumanId) {
@@ -660,6 +802,15 @@
       switchAbsenMode("scan");
       document.getElementById("absenSection").scrollIntoView({ behavior: "smooth", block: "start" });
       startQrScanner();
+    }
+
+    function quickIzinPrompt(pengumumanId) {
+      switchDashboardTab("beranda");
+      switchAbsenMode("izinsakit");
+      const select = document.getElementById("jadwalSelect");
+      if (pengumumanId) select.value = String(pengumumanId);
+      document.getElementById("absenSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("ketInput").focus();
     }
 
     function openLogoutModal() {
@@ -693,7 +844,7 @@
       if (filtered.length === 0) {
         body.innerHTML = `
           <tr>
-            <td colspan="4" class="py-6 px-4 text-slate-500 text-center text-sm">
+            <td colspan="5" class="py-6 px-4 text-slate-500 text-center text-sm">
               ${allRiwayat.length === 0 ? "Belum ada riwayat absensi." : "Tidak ada riwayat yang cocok."}
             </td>
           </tr>
@@ -706,6 +857,7 @@
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(r.pengumuman?.judul || "-")}</td>
             <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formatTanggal(r.pengumuman?.tanggal_acara)}</td>
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap font-mono text-xs">${escapeHtml(formatJam(r.waktu_absen))}</td>
             <td class="py-3 px-4 whitespace-nowrap">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusBadge(r.status)}">
                 ${escapeHtml(r.status)}
@@ -723,10 +875,11 @@
         return;
       }
       const csvEscape = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
-      const headers = ["Pengajian", "Tanggal", "Status", "Keterangan"];
+      const headers = ["Pengajian", "Tanggal", "Jam Absen", "Status", "Keterangan"];
       const rows = allRiwayat.map((r) => [
         csvEscape(r.pengumuman?.judul || "-"),
         csvEscape(r.pengumuman?.tanggal_acara || "-"),
+        csvEscape(formatJam(r.waktu_absen)),
         csvEscape(r.status),
         csvEscape(r.keterangan || "-")
       ].join(","));
@@ -753,6 +906,7 @@
         const matchKeyword = !keyword ||
           (item.judul || "").toLowerCase().includes(keyword) ||
           (item.isi || "").toLowerCase().includes(keyword) ||
+          (item.pemateri || "").toLowerCase().includes(keyword) ||
           (item.lokasi || "").toLowerCase().includes(keyword);
         return matchActive && matchKeyword;
       });
@@ -764,25 +918,37 @@
       }
 
       filtered.forEach((item) => {
+        const myAbsen = allRiwayat.find((r) => Number(r.pengumuman_id) === Number(item.id));
+        const absenBadge = myAbsen
+          ? `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${getStatusBadge(myAbsen.status)}">Status Saya: ${escapeHtml(myAbsen.status)} (${escapeHtml(formatJam(myAbsen.waktu_absen))})</span>`
+          : `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Belum Absen</span>`;
+
         listEl.innerHTML += `
           <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-50/70 to-white border border-emerald-100 hover:border-emerald-200 transition">
             <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="font-bold text-emerald-950 text-base">${escapeHtml(item.judul)}</h3>
                 ${item.is_aktif_absen ? `<span class="text-[11px] font-semibold bg-emerald-600 text-white px-2 py-0.5 rounded-full">Absen Dibuka</span>` : ""}
+                ${absenBadge}
               </div>
               <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full whitespace-nowrap">
                 ${formatTanggal(item.tanggal_acara)} • ${escapeHtml(item.waktu_acara)}
               </span>
             </div>
-            <p class="text-sm text-slate-700 leading-relaxed mb-3">${escapeHtml(item.isi)}</p>
+            ${item.pemateri ? `<p class="text-xs font-semibold text-emerald-800 mb-1">Pemateri: ${escapeHtml(item.pemateri)}</p>` : ""}
+            <p class="text-sm text-slate-700 leading-relaxed mb-3 whitespace-pre-line">${escapeHtml(item.isi)}</p>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-emerald-100/80">
               <p class="text-xs text-slate-500">Lokasi: ${escapeHtml(item.lokasi || "-")}</p>
-              ${item.is_aktif_absen ? `
-                <button type="button" onclick="quickScanPrompt(${Number(item.id)})" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg transition cursor-pointer">
-                  Scan QR Hadir &rarr;
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openPengumumanDetailModal(${Number(item.id)})" class="text-xs font-semibold bg-white hover:bg-slate-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                  Lihat Isi &amp; Kehadiran
                 </button>
-              ` : ""}
+                ${item.is_aktif_absen && !myAbsen ? `
+                  <button type="button" onclick="quickScanPrompt(${Number(item.id)})" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg transition cursor-pointer">
+                    Scan QR Hadir &rarr;
+                  </button>
+                ` : ""}
+              </div>
             </div>
           </div>
         `;
@@ -883,12 +1049,15 @@
         document.getElementById("profilOrgBox").innerHTML = `<p class="text-slate-500">Profil organisasi belum diisi.</p>`;
       }
 
-      const { data: pengumuman } = await supabaseClient
-        .from("pengumuman")
-        .select("*")
-        .order("tanggal_acara", { ascending: false });
+      const [{ data: pengumuman }, { data: riwayat }, { data: pengurus }] = await Promise.all([
+        supabaseClient.from("pengumuman").select("*").order("tanggal_acara", { ascending: false }),
+        supabaseClient.from("absensi").select("*, pengumuman(judul, tanggal_acara)").eq("user_id", currentUser.id).order("waktu_absen", { ascending: false }),
+        supabaseClient.from("pengurus").select("*").order("urutan", { ascending: true })
+      ]);
 
       allPengumuman = pengumuman || [];
+      allRiwayat = riwayat || [];
+
       document.getElementById("tabPengumumanCount").textContent = allPengumuman.length;
 
       const select = document.getElementById("jadwalSelect");
@@ -918,6 +1087,7 @@
             </span>
             <h3 class="font-bold text-slate-900 text-base mt-3">${escapeHtml(nextEv.judul)}</h3>
             <p class="text-xs text-slate-500 mt-1">${formatTanggal(nextEv.tanggal_acara)} • ${escapeHtml(nextEv.waktu_acara)}</p>
+            ${nextEv.pemateri ? `<p class="text-xs font-semibold text-emerald-700 mt-0.5 truncate">Pemateri: ${escapeHtml(nextEv.pemateri)}</p>` : ""}
             <p class="text-xs text-slate-500 mt-0.5 truncate">Lokasi: ${escapeHtml(nextEv.lokasi || "-")}</p>
           </div>
           <button type="button" onclick="quickScanPrompt(${Number(nextEv.id)})" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl transition cursor-pointer">
@@ -931,7 +1101,7 @@
               Info Jadwal
             </span>
             <h3 class="font-bold text-slate-800 text-sm mt-3">Belum ada sesi absensi aktif</h3>
-            <p class="text-xs text-slate-500 mt-1">Cek tab Pengumuman untuk melihat daftar jadwal dan kegiatan terbaru.</p>
+            <p class="text-xs text-slate-500 mt-1">Cek tab Pengumuman untuk melihat daftar jadwal dan materi terbaru.</p>
           </div>
           <button type="button" onclick="switchDashboardTab('pengumuman')" class="mt-4 w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 rounded-xl transition cursor-pointer">
             Lihat Pengumuman
@@ -940,11 +1110,6 @@
       }
 
       renderPengumuman();
-
-      const { data: pengurus } = await supabaseClient
-        .from("pengurus")
-        .select("*")
-        .order("urutan", { ascending: true });
 
       const pengurusEl = document.getElementById("pengurusList");
       pengurusEl.innerHTML = "";
@@ -970,13 +1135,6 @@
         });
       }
 
-      const { data: riwayat } = await supabaseClient
-        .from("absensi")
-        .select("*, pengumuman(judul, tanggal_acara)")
-        .eq("user_id", currentUser.id)
-        .order("waktu_absen", { ascending: false });
-
-      allRiwayat = riwayat || [];
       const totalHadir = allRiwayat.filter((r) => r.status === "Hadir").length;
       const totalIzinSakit = allRiwayat.filter((r) => r.status === "Izin" || r.status === "Sakit").length;
       const rate = allRiwayat.length > 0 ? Math.round((totalHadir / allRiwayat.length) * 100) : 0;
@@ -986,6 +1144,13 @@
       document.getElementById("attendanceRateText").textContent = `${rate}% (${totalHadir}/${allRiwayat.length})`;
       document.getElementById("attendanceRateBar").style.width = `${rate}%`;
       renderRiwayat();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const qrParam = urlParams.get("qr");
+      if (qrParam) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        await onQrScanned(qrParam);
+      }
     }
 
     document.getElementById("absenForm").addEventListener("submit", async (e) => {
@@ -1025,13 +1190,15 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Menyimpan...";
 
+      const nowIso = new Date().toISOString();
       const { error } = await supabaseClient
         .from("absensi")
         .upsert({
           user_id: currentUser.id,
           pengumuman_id,
           status,
-          keterangan
+          keterangan,
+          waktu_absen: nowIso
         }, { onConflict: "user_id,pengumuman_id" });
 
       submitBtn.disabled = false;
@@ -1044,10 +1211,10 @@
 
       document.getElementById("ketInput").value = "";
       if (status === "Sakit") {
-        showAbsenMsg("Absensi sakit berhasil disimpan. Semoga lekas diberi kesembuhan.");
+        showAbsenMsg(`Absensi sakit tercatat pada ${formatJam(nowIso)}.`);
         showSakitDoaModal();
       } else {
-        showAbsenMsg("Pengajuan izin berhasil dicatat!");
+        showAbsenMsg(`Pengajuan izin berhasil dicatat pada ${formatJam(nowIso)}!`);
       }
       await loadData();
     });
