@@ -765,16 +765,20 @@
       if (!pengurus || pengurus.length === 0) {
         pengurusEl.innerHTML = `<li class="py-6 text-slate-500 text-center">Susunan pengurus belum ditambahkan.</li>`;
       } else {
-        pengurus.forEach((p) => {
+               pengurus.forEach((p) => {
+          const fotoHtml = p.foto
+            ? `<img src="${escapeHtml(p.foto)}" alt="${escapeHtml(p.nama)}" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-200 shrink-0" />`
+            : `<span class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(getInitials(p.nama))}</span>`;
           pengurusEl.innerHTML += `
-            <li class="py-2.5 flex justify-between items-center gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0">
-                  ${escapeHtml(getInitials(p.nama))}
-                </span>
-                <span class="font-semibold text-slate-800 truncate">${escapeHtml(p.nama)}</span>
+            <li class="py-3 flex justify-between items-center gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${fotoHtml}
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-900 truncate">${escapeHtml(p.nama)}</p>
+                  <p class="text-xs text-slate-500">Dapukan</p>
+                </div>
               </div>
-              <span class="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg shrink-0">${escapeHtml(p.jabatan)}</span>
+              <span class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full shrink-0">${escapeHtml(p.jabatan)}</span>
             </li>
           `;
         });
