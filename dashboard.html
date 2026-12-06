@@ -11,6 +11,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <style>
     body {
       font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
@@ -276,10 +277,10 @@
             <label id="alasanLabel" for="ketInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
               Alasan Izin Spesifik <span class="text-rose-500">*</span>
             </label>
-            <textarea id="ketInput" rows="2" required placeholder="Contoh: Izin tidak mengaji karena ada urusan keluarga"
+               <textarea id="ketInput" rows="2" required placeholder="Contoh: Izin tidak mengaji karena mengantar ibu kontrol ke rumah sakit"
               class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></textarea>
             <p id="alasanHint" class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-              <strong>Wajib spesifik (jangan umum):</strong> Contoh yang diterima: <em>"izin tidak mengaji karena ada urusan keluarga"</em>, <em>"izin tidak masuk karena badan terasa kurang enak"</em>, <em>"izin pulang cepat karena ada keperluan"</em>, atau <em>"izin tidak ikut kelas karena ada acara"</em>.
+              <strong>Wajib spesifik!</strong> Alasan umum akan <strong>ditolak</strong> (contoh yang ditolak: <em>"ada urusan keluarga"</em>, <em>"badan terasa kurang enak"</em>, <em>"ada keperluan"</em>, <em>"ada acara"</em>). Jelaskan langsung keperluannya apa (misal: <em>"lembur shift malam di kantor sampai jam 22.00"</em> atau <em>"menghadiri acara pernikahan kakak"</em>).
             </p>
           </div>
           <div class="md:col-span-12 flex justify-end">
@@ -530,7 +531,7 @@
         : "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
     }
 
-    function onStatusIzinSakitChange() {
+        function onStatusIzinSakitChange() {
       const status = document.getElementById("statusSelect").value;
       const label = document.getElementById("alasanLabel");
       const input = document.getElementById("ketInput");
@@ -542,8 +543,8 @@
         hint.innerHTML = '<strong>Wajib diisi:</strong> Jelaskan keluhan sakit yang dialami agar pengurus dapat mendoakan dan mencatat dengan tepat.';
       } else {
         label.innerHTML = 'Alasan Izin Spesifik <span class="text-rose-500">*</span>';
-        input.placeholder = "Contoh: Izin tidak mengaji karena ada urusan keluarga";
-        hint.innerHTML = '<strong>Wajib spesifik (jangan umum):</strong> Contoh yang diterima: <em>"izin tidak mengaji karena ada urusan keluarga"</em>, <em>"izin tidak masuk karena badan terasa kurang enak"</em>, <em>"izin pulang cepat karena ada keperluan"</em>, atau <em>"izin tidak ikut kelas karena ada acara"</em>.';
+        input.placeholder = "Contoh: Izin tidak mengaji karena mengantar ibu kontrol ke rumah sakit";
+        hint.innerHTML = '<strong>Wajib spesifik!</strong> Alasan umum akan <strong>ditolak</strong> (contoh yang ditolak: <em>"ada urusan keluarga"</em>, <em>"badan terasa kurang enak"</em>, <em>"ada keperluan"</em>, <em>"ada acara"</em>). Jelaskan langsung keperluannya apa (misal: <em>"lembur shift malam di kantor sampai jam 22.00"</em> atau <em>"menghadiri acara pernikahan kakak"</em>).';
       }
     }
 
@@ -552,28 +553,36 @@
       const lower = text.toLowerCase();
       const words = lower.split(" ").filter((w) => w.length >= 2);
 
-      const genericOnlyList = [
-        "izin", "ijin", "ada urusan", "ada keperluan", "ada acara", "berhalangan",
-        "tidak bisa hadir", "tidak bisa ikut", "tidak masuk", "izin tidak masuk",
-        "izin tidak mengaji", "izin pulang cepat", "izin tidak ikut kelas", "sibuk",
-        "maaf izin", "saya izin", "lagi sibuk", "lagi ada urusan"
-      ];
-
-      if (genericOnlyList.includes(lower) || text.length < 20 || words.length < 4) {
-        return "Alasan izin terlalu umum/singkat dan ditolak. Harap jelaskan secara spesifik (misal: 'izin tidak mengaji karena ada urusan keluarga' atau 'izin tidak ikut kelas karena ada acara').";
+      if (text.length < 22 || words.length < 4) {
+        return "Alasan izin ditolak karena terlalu singkat. Sebutkan alasan spesifiknya (contoh: 'Izin tidak mengaji karena mengantar ibu kontrol ke rumah sakit').";
       }
 
-      const reasonKeywords = [
-        "karena", "sebab", "dikarenakan", "keluarga", "kerja", "lembur", "kuliah",
-        "sekolah", "tugas", "ujian", "dinas", "acara", "mengantar", "menjenguk",
-        "kurang enak", "keperluan", "urusan", "pulang cepat", "luar kota", "rapat"
+      const vaguePatterns = [
+        /\bada\s+urusan(\s+keluarga|\s+pribadi|\s+mendadak|\s+penting)?\b/i,
+        /\burusan\s+(keluarga|pribadi|mendadak|penting)\b/i,
+        /\bada\s+keperluan(\s+keluarga|\s+pribadi|\s+mendadak|\s+penting)?\b/i,
+        /\bkeperluan\s+(keluarga|pribadi|mendadak|penting)\b/i,
+        /\bada\s+acara(\s+keluarga|\s+pribadi|\s+mendadak|\s+penting)?\b/i,
+        /\bacara\s+(keluarga|pribadi|mendadak|penting)\b/i,
+        /\b(badan\s+(terasa\s+)?kurang\s+enak|kurang\s+enak\s+badan|tidak\s+enak\s+badan)\b/i,
+        /\b(ada\s+kegiatan(\s+lain)?|berhalangan(\s+hadir)?|lagi\s+sibuk|banyak\s+kerjaan)\b/i
       ];
-      const hasSpecificReason = reasonKeywords.some((kw) => lower.includes(kw));
-      if (!hasSpecificReason) {
-        return "Alasan izin harus menyebutkan penyebab yang jelas (gunakan kata seperti 'karena ...', misal: 'izin tidak masuk karena badan terasa kurang enak').";
+
+      if (vaguePatterns.some((re) => re.test(lower))) {
+        const concreteDetails = [
+          "nikah", "pernikahan", "walimah", "khitan", "pengobatan", "berobat", "rumah sakit",
+          "rsud", "puskesmas", "dokter", "kontrol", "lembur", "shift", "dinas", "ujian",
+          "kuliah", "sidang", "wisuda", "menjemput", "mengantar", "takziah", "meninggal",
+          "melayat", "rapat", "banjir", "kecelakaan", "reuni", "keluar kota", "luar kota",
+          "operasi", "rawat inap", "kerja"
+        ];
+        if (!concreteDetails.some((d) => lower.includes(d))) {
+          return "Alasan izin ditolak karena masih terlalu umum (seperti 'ada urusan keluarga', 'badan kurang enak', 'ada keperluan', atau 'ada acara'). Jelaskan secara spesifik acara/keperluannya apa!";
+        }
       }
+
       if (/\b(karena|sebab|dikarenakan)\s*$/i.test(lower)) {
-        return "Lengkapi penjelasan setelah kata 'karena' agar alasan izin jelas dan spesifik.";
+        return "Lengkapi penjelasan setelah kata 'karena' secara spesifik.";
       }
       return null;
     }
@@ -719,27 +728,64 @@
       stopBtn.classList.add("hidden");
     }
 
-    async function scanQrFromFile(input) {
+       async function scanQrFromFile(input) {
       const file = input.files?.[0];
       if (!file) return;
-      if (typeof Html5Qrcode === "undefined") {
-        showAbsenMsg("Library QR gagal dimuat.", true);
-        return;
-      }
 
       showToast("Membaca gambar QR...");
-      const fileScanner = new Html5Qrcode("qrFileTemp");
       try {
-        const decodedText = await fileScanner.scanFile(file, false);
+        const imgUrl = URL.createObjectURL(file);
+        const img = await new Promise((resolve, reject) => {
+          const i = new Image();
+          i.onload = () => resolve(i);
+          i.onerror = reject;
+          i.src = imgUrl;
+        });
+        URL.revokeObjectURL(imgUrl);
+
+        let decodedText = null;
+        if (typeof jsQR !== "undefined") {
+          const tryDecode = (targetWidth) => {
+            const scale = targetWidth ? targetWidth / img.width : 1;
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const pad = 32;
+            const canvas = document.createElement("canvas");
+            canvas.width = w + pad * 2;
+            canvas.height = h + pad * 2;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, pad, pad, w, h);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const res = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: "attemptBoth" });
+            return res ? res.data : null;
+          };
+
+          decodedText = tryDecode(null) || tryDecode(480) || tryDecode(800);
+        }
+
+        if (!decodedText && typeof Html5Qrcode !== "undefined") {
+          const fileScanner = new Html5Qrcode("qrFileTemp");
+          try {
+            decodedText = await fileScanner.scanFile(file, false);
+          } finally {
+            try { fileScanner.clear(); } catch (e) {}
+          }
+        }
+
+        if (!decodedText) {
+          showAbsenMsg("QR tidak terbaca dari gambar tersebut. Pastikan gambar QR utuh dan tidak buram.", true);
+          return;
+        }
         await onQrScanned(decodedText);
       } catch (err) {
-        showAbsenMsg("QR tidak terbaca dari gambar tersebut. Pastikan gambar QR jelas dan tidak terpotong.", true);
+        showAbsenMsg("QR gagal dibaca: " + (err.message || err), true);
       } finally {
-        try { fileScanner.clear(); } catch (e) {}
         input.value = "";
       }
     }
-
+    
     async function onQrScanned(decodedText) {
       if (isProcessingQr) return;
       isProcessingQr = true;
